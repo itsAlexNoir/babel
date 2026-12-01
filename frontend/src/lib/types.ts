@@ -61,6 +61,7 @@ export interface OCRResult {
 	title: string | null;
 	original_title: string | null;
 	author: string | null;
+	translator: string | null;
 	publisher: string | null;
 	original_pub_date: string | null;
 	publishing_date: string | null;

@@ -17,8 +17,9 @@
 		try {
 			result = await api.ocr.extract(files);
 			toast('Text extracted! Review and edit the fields below.', 'info');
-		} catch {
-			toast('Failed to extract text from images.', 'error');
+		} catch (e) {
+			const reason = e instanceof Error ? e.message : String(e);
+			toast(`Failed to extract text from images (${reason}).`, 'error');
 		}
 		scanning = false;
 	}
@@ -77,7 +78,9 @@
 			<BookForm
 				initial={{
 					title: result.title ?? '',
+					original_title: result.original_title ?? undefined,
 					author: result.author ?? '',
+					translator: result.translator ?? undefined,
 					publisher: result.publisher ?? undefined,
 					original_pub_date: result.original_pub_date ?? undefined,
 					publishing_date: result.publishing_date ?? undefined,

@@ -76,6 +76,7 @@ class OCRResult(BaseModel):
     title: str | None = None
     original_title: str | None = None
     author: str | None = None
+    translator: str | None = None
     publisher: str | None = None
     original_pub_date: str | None = None
     publishing_date: str | None = None
