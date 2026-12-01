@@ -492,6 +492,7 @@
     <div class="nav-label">Reference</div>
     <a class="nav-link" href="#csv-format">CSV format</a>
     <a class="nav-link" href="#structure">Project structure</a>
+    <a class="nav-link" href="#troubleshooting">Troubleshooting</a>
   </div>
 </nav>
 
@@ -608,7 +609,7 @@ docker compose up --build</code></pre>
       </table>
     </div>
 
-    <p>All data (SQLite database and uploaded cover images) persists in the <code>./data_library/</code> directory on your host machine and survives container restarts.</p>
+    <p>All data persists in the <code>./data_library/</code> directory on your host machine and survives container restarts: the database in <code>data_library/db/babel.db</code> and cover images in <code>data_library/uploads/</code>. The backend uses the same folder when you run it without Docker, so both setups share one catalogue.</p>
 
     <hr />
 
@@ -854,6 +855,13 @@ uv run python import_csv.py /path/to/catalogue.csv --dry-run</code></pre>
       </div>
     </div>
 
+    <div class="callout callout-tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body">
+        <p>The script writes to <code>data_library/db/babel.db</code>, the same database the Docker backend uses. Reload the app to see the new books. If the catalogue stays empty, see <a href="#troubleshooting">Troubleshooting</a>.</p>
+      </div>
+    </div>
+
     <h4>Running inside Docker</h4>
     <div class="code-wrap">
       <button class="copy-btn" onclick="copyCode(this)">copy</button>
@@ -923,6 +931,63 @@ docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code
 │   ├── db/                  <span class="c"># SQLite database file</span>
 │   └── uploads/covers/      <span class="c"># Uploaded &amp; fetched cover images</span>
 └── docker-compose.yml</code></pre>
+    </div>
+  </section>
+
+  <!-- ── Troubleshooting ────────────────────────────────────────── -->
+  <span class="section-anchor" id="troubleshooting"></span>
+  <section class="section">
+    <h2>Troubleshooting</h2>
+
+    <h3>Where the data lives</h3>
+    <p>
+      <code>backend/app/database.py</code> defines two paths, and every part of the backend imports them from there.
+      The local defaults and the Docker mounts point at the same host folders.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variable</th><th>Default (local run)</th><th>Value in Docker</th></tr></thead>
+        <tbody>
+          <tr><td><code>BABEL_DATA_DIR</code></td><td><code>&lt;repo&gt;/data_library/db</code></td><td><code>/app/data</code>, mounted from <code>./data_library/db</code></td></tr>
+          <tr><td><code>BABEL_UPLOAD_DIR</code></td><td><code>&lt;repo&gt;/data_library/uploads</code></td><td><code>/app/uploads</code>, mounted from <code>./data_library/uploads</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The app shows an empty catalogue</h3>
+    <p>
+      <strong>Symptom:</strong> the app starts, but the catalogue is empty or <code>GET /api/books/stats</code> returns <code>"total": 0</code>. You know that you imported books.
+    </p>
+    <p>
+      <strong>Cause:</strong> the backend is reading a different <code>babel.db</code> from the one that holds your books.
+      Before December 2026 the local default for <code>BABEL_DATA_DIR</code> was <code>backend/</code>, not <code>data_library/db/</code>.
+      If you ran <code>import_csv.py</code> on the host, the books went into <code>backend/babel.db</code>. Docker never mounts that file.
+      On its first start, the Docker backend found no database in <code>data_library/db/</code> and created an empty one.
+    </p>
+
+    <h4>Check</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><code>sqlite3 data_library/db/babel.db "select count(*) from books"
+sqlite3 backend/babel.db "select count(*) from books"   <span class="c"># legacy location, if it exists</span></code></pre>
+    </div>
+
+    <h4>Fix</h4>
+    <p>If the legacy file has your books and the mounted file is empty, move the legacy file into place:</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copy</button>
+<pre><code>docker compose stop backend
+mv data_library/db/babel.db data_library/db/babel.db.empty-bak
+cp -p backend/babel.db data_library/db/babel.db
+docker compose start backend
+curl -s localhost:8000/api/books/stats    <span class="c"># total should match your row count</span></code></pre>
+    </div>
+
+    <div class="callout callout-warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <p>Stop the backend before you replace the file, so that SQLite does not write to it during the copy. When the app shows your books, delete <code>backend/babel.db</code> so that nobody edits the stale copy. If both files are empty, run the <a href="#tut-import">CSV import</a> again.</p>
+      </div>
     </div>
   </section>
 

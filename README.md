@@ -61,7 +61,7 @@ To use different host ports, copy `.env.example` to `.env` and set `FRONTEND_POR
 FRONTEND_PORT=4000 BACKEND_PORT=9000 docker compose up --build
 ```
 
-Data (SQLite DB and cover images) persists in `./data_library/`.
+Data persists on the host in `./data_library/`: the SQLite database in `data_library/db/babel.db` and cover images in `data_library/uploads/`. See [Where the data lives](#where-the-data-lives).
 
 To stop:
 
@@ -95,6 +95,8 @@ uv run uvicorn app.main:app --reload --port 8000
 ```
 
 API docs available at <http://localhost:8000/docs>
+
+The backend reads and writes the same `data_library/` folder that Docker uses, so a local run and the containers see the same catalogue. Stop the Docker backend (`docker compose stop backend`) before you run the local one, so that two servers do not write to the same SQLite file.
 
 ### Frontend
 
@@ -171,6 +173,8 @@ The script checks for duplicates in two ways:
 
 Running the import a second time on the same file is safe — all rows will be detected as duplicates and skipped.
 
+The script writes to `data_library/db/babel.db`, the same database the Docker backend uses. You do not need to copy anything after the import; reload the app to see the new books.
+
 ### Running inside Docker
 
 If the app is running via Docker Compose, copy the CSV into the container and run the script there:
@@ -180,6 +184,53 @@ docker compose cp /path/to/your_catalogue.csv backend:/tmp/catalogue.csv
 docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv --dry-run
 docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv
 ```
+
+---
+
+## Where the data lives
+
+All persistent data is in `data_library/` at the repository root. This folder is git-ignored.
+
+| Path | Contents |
+| --- | --- |
+| `data_library/db/babel.db` | SQLite database (the catalogue) |
+| `data_library/uploads/covers/` | Cover images |
+
+Two environment variables control these paths. [`backend/app/database.py`](backend/app/database.py) defines both, and every part of the backend imports them from there.
+
+| Variable | Default (local run) | Value in Docker |
+| --- | --- | --- |
+| `BABEL_DATA_DIR` | `<repo>/data_library/db` | `/app/data`, mounted from `./data_library/db` |
+| `BABEL_UPLOAD_DIR` | `<repo>/data_library/uploads` | `/app/uploads`, mounted from `./data_library/uploads` |
+
+The local defaults and the Docker mounts point at the same host folders. The server, `import_csv.py` and `dump_db.py` all use one database, whether they run on the host or in a container.
+
+### Troubleshooting: the app shows an empty catalogue
+
+**Symptom:** the app starts, but the catalogue is empty or `GET /api/books/stats` returns `"total": 0`. You know that you imported books.
+
+**Cause:** the backend is reading a different `babel.db` from the one that holds your books. Before December 2026 the local default for `BABEL_DATA_DIR` was `backend/`, not `data_library/db/`. If you ran `import_csv.py` on the host, the books went into `backend/babel.db`. Docker never mounts that file. On its first start, the Docker backend found no database in `data_library/db/` and created an empty one.
+
+**Check:** count the rows in each candidate file.
+
+```bash
+sqlite3 data_library/db/babel.db "select count(*) from books"
+sqlite3 backend/babel.db "select count(*) from books"   # legacy location, if it exists
+```
+
+**Fix:** if the legacy file has your books and the mounted file is empty, move the legacy file into place.
+
+```bash
+docker compose stop backend
+mv data_library/db/babel.db data_library/db/babel.db.empty-bak
+cp -p backend/babel.db data_library/db/babel.db
+docker compose start backend
+curl -s localhost:8000/api/books/stats    # total should match your row count
+```
+
+Both files must have the same schema. Compare them with `diff <(sqlite3 backend/babel.db .schema) <(sqlite3 data_library/db/babel.db .schema)`. The backend adds missing columns at startup, so an older file also works. When the app shows your books, delete `backend/babel.db` so that nobody edits the stale copy.
+
+If both files are empty, run the CSV import again. See [Importing from a CSV file](#importing-from-a-csv-file).
 
 ---
 
@@ -288,6 +339,9 @@ babel/
 │   │       ├── api.ts          # Backend API client
 │   │       └── types.ts
 │   └── Dockerfile
+├── data_library/      # Persisted data (git-ignored)
+│   ├── db/babel.db        # SQLite database
+│   └── uploads/covers/    # Cover images
 ├── docs/
 │   ├── index.html         # Standalone project docs page
 │   └── design-system.md   # Frontend design tokens & dark-theme notes

@@ -1,20 +1,17 @@
-import os
 import shutil
 from datetime import datetime, timezone
-from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
-from ..database import get_db
+from ..database import UPLOAD_DIR, get_db
 from ..models import Book, BookStatus
 from ..schemas import BookCreate, BookResponse, BookStats, BookUpdate, BorrowRequest, CountItem, LibraryStats, StatusUpdate
 from ..services.cover_service import fetch_cover_from_openlibrary
 
 router = APIRouter(prefix="/api/books", tags=["books"])
 
-UPLOAD_DIR = Path(os.environ.get("BABEL_UPLOAD_DIR", Path(__file__).resolve().parent.parent / "uploads"))
 COVERS_DIR = UPLOAD_DIR / "covers"
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
 

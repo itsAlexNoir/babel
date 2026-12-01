@@ -4,7 +4,13 @@ from pathlib import Path
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATA_DIR = Path(os.environ.get("BABEL_DATA_DIR", Path(__file__).resolve().parent.parent))
+# Defaults point at the same host folders docker-compose mounts into the
+# container, so local runs (uvicorn, import_csv.py, dump_db.py) and Docker
+# share one database and one covers folder. Docker sets both env vars.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = Path(os.environ.get("BABEL_DATA_DIR", REPO_ROOT / "data_library" / "db"))
+UPLOAD_DIR = Path(os.environ.get("BABEL_UPLOAD_DIR", REPO_ROOT / "data_library" / "uploads"))
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "babel.db"
 
 engine = create_engine(f"sqlite:///{DB_PATH}", connect_args={"check_same_thread": False})
