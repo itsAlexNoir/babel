@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, UploadFile
-from PIL import Image
+from PIL import Image, ImageOps
 
 from ..schemas import OCRResult
 from ..services.ocr_service import process_images
@@ -18,6 +18,8 @@ async def extract_book_data(files: list[UploadFile]):
             raise HTTPException(status_code=400, detail=f"File '{f.filename}' is not an image")
         try:
             img = Image.open(f.file)
+            # Phone cameras store rotation as an EXIF flag; apply it so OCR sees upright text.
+            img = ImageOps.exif_transpose(img)
             images.append(img)
         except Exception:
             raise HTTPException(status_code=400, detail=f"Could not read image '{f.filename}'")

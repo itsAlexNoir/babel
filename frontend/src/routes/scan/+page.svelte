@@ -77,7 +77,9 @@
 			<BookForm
 				initial={{
 					title: result.title ?? '',
+					original_title: result.original_title ?? undefined,
 					author: result.author ?? '',
+					translator: result.translator ?? undefined,
 					publisher: result.publisher ?? undefined,
 					original_pub_date: result.original_pub_date ?? undefined,
 					publishing_date: result.publishing_date ?? undefined,
