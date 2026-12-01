@@ -9,6 +9,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const targetUrl = `${API_URL}${pathname}${event.url.search}`;
 		const headers = new Headers(event.request.headers);
 		headers.delete('host');
+		// Hop-by-hop headers describe the client's connection to this server, not
+		// the proxied request. Node's fetch rejects several of them outright
+		// (e.g. curl sends `Expect: 100-continue` for uploads over 1 MB).
+		for (const name of ['expect', 'connection', 'keep-alive', 'transfer-encoding', 'upgrade']) {
+			headers.delete(name);
+		}
 
 		const response = await fetch(targetUrl, {
 			method: event.request.method,
