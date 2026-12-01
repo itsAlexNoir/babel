@@ -17,8 +17,9 @@
 		try {
 			result = await api.ocr.extract(files);
 			toast('Text extracted! Review and edit the fields below.', 'info');
-		} catch {
-			toast('Failed to extract text from images.', 'error');
+		} catch (e) {
+			const reason = e instanceof Error ? e.message : String(e);
+			toast(`Failed to extract text from images (${reason}).`, 'error');
 		}
 		scanning = false;
 	}
