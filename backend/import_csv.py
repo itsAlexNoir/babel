@@ -4,6 +4,7 @@ Import books from a CSV file into the Babel SQLite database.
 CSV columns expected:
   autor/a, título, título original, editorial, traductor/a,
   año publicacion, año edicion, idioma, etiquetas
+  isbn (optional; when present it is used to detect duplicates)
 
 Usage:
   uv run python import_csv.py <path/to/file.csv>
@@ -20,7 +21,8 @@ import typer
 # Ensure the backend app package is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from app.database import SessionLocal, engine
+from app.database import SessionLocal, engine, migrate
+from app.isbn import normalize_isbn, is_valid_isbn
 from app.models import Base, Book, BookStatus
 
 
@@ -66,6 +68,7 @@ def book_exists_in_db(
 
 def import_csv(csv_path: Path, dry_run: bool = False) -> None:
     Base.metadata.create_all(bind=engine)
+    migrate()
     db = SessionLocal()
 
     # Tracks full-entry tuples added during this run to catch intra-CSV duplicates
@@ -99,8 +102,15 @@ def import_csv(csv_path: Path, dry_run: bool = False) -> None:
                 publishing_date = clean(row.get("año publicacion", ""))
                 edition_date = clean(row.get("año edicion", ""))
                 language = clean(row.get("idioma", ""))
+                isbn = clean(row.get("isbn", "") or row.get("ISBN", ""))
+                if isbn:
+                    if is_valid_isbn(normalize_isbn(isbn)):
+                        isbn = normalize_isbn(isbn)
+                    else:
+                        print(f"  [LINE {line_num}] WARNING — invalid ISBN '{isbn}' ignored")
+                        isbn = None
 
-                key = (
+                key = ("isbn", isbn) if isbn else (
                     title.lower(),
                     author.lower() if author else None,
                     publisher.lower() if publisher else None,
@@ -108,8 +118,12 @@ def import_csv(csv_path: Path, dry_run: bool = False) -> None:
                     edition_date,
                     language.lower() if language else None,
                 )
-                if key in seen_this_run or book_exists_in_db(
-                    db, title, author, publisher, publishing_date, edition_date, language
+                if key in seen_this_run or (
+                    db.query(Book).filter(Book.isbn == isbn).first() is not None
+                    if isbn
+                    else book_exists_in_db(
+                        db, title, author, publisher, publishing_date, edition_date, language
+                    )
                 ):
                     print(f"  [LINE {line_num}] DUPLICATE — '{title}' by {author}")
                     skipped_duplicate += 1
@@ -127,6 +141,7 @@ def import_csv(csv_path: Path, dry_run: bool = False) -> None:
                     title=title,
                     original_title=original_title,
                     author=author,
+                    isbn=isbn,
                     publisher=publisher,
                     publishing_date=publishing_date,
                     edition_date=edition_date,

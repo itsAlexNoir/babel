@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { api } from '$lib/api';
+	import { api, errorMessage } from '$lib/api';
 	import type { BookCreate, OCRResult } from '$lib/types';
 	import ImageUpload from '$lib/components/ImageUpload.svelte';
 	import BookForm from '$lib/components/BookForm.svelte';
@@ -30,8 +30,8 @@
 			const book = await api.books.create(data);
 			toast('Book added from scan!', 'success');
 			goto(`/books/${book.id}`);
-		} catch {
-			toast('Failed to save book.', 'error');
+		} catch (err) {
+			toast(`Failed to save book: ${errorMessage(err)}`, 'error');
 		}
 		saving = false;
 	}
@@ -80,6 +80,7 @@
 					title: result.title ?? '',
 					original_title: result.original_title ?? undefined,
 					author: result.author ?? '',
+					isbn: result.isbn ?? undefined,
 					translator: result.translator ?? undefined,
 					publisher: result.publisher ?? undefined,
 					original_pub_date: result.original_pub_date ?? undefined,

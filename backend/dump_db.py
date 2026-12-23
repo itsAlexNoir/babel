@@ -25,7 +25,7 @@ import typer
 # Ensure the backend app package is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from app.database import DB_PATH, SessionLocal, engine
+from app.database import DB_PATH, SessionLocal, engine, migrate
 from app.models import Base, Book
 
 # Columns to export (order preserved)
@@ -34,6 +34,7 @@ COLUMNS = [
     "title",
     "original_title",
     "author",
+    "isbn",
     "publisher",
     "original_pub_date",
     "publishing_date",
@@ -43,6 +44,8 @@ COLUMNS = [
     "cover_image_path",
     "status",
     "notes",
+    "translator",
+    "tags",
     "created_at",
     "updated_at",
 ]
@@ -91,6 +94,7 @@ DUMPERS: dict[str, tuple[str, callable]] = {
 
 def dump_database(output_dir: Path, fmt: str = "json") -> None:
     Base.metadata.create_all(bind=engine)
+    migrate()
     db = SessionLocal()
 
     try:

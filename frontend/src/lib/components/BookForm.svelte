@@ -12,6 +12,7 @@
 	let title = $state(initial.title ?? '');
 	let original_title = $state(initial.original_title ?? '');
 	let author = $state(initial.author ?? '');
+	let isbn = $state(initial.isbn ?? '');
 	let publisher = $state(initial.publisher ?? '');
 	let original_pub_date = $state(initial.original_pub_date ?? '');
 	let publishing_date = $state(initial.publishing_date ?? '');
@@ -29,6 +30,7 @@
 			title,
 			original_title: original_title || null,
 			author,
+			isbn: isbn.trim() || null,
 			publisher: publisher || null,
 			original_pub_date: original_pub_date || null,
 			publishing_date: publishing_date || null,
@@ -63,6 +65,20 @@
 		<div class="field">
 			<label for="publisher">Publisher</label>
 			<input id="publisher" type="text" bind:value={publisher} />
+		</div>
+	</div>
+
+	<div class="form-row">
+		<div class="field">
+			<label for="isbn">ISBN</label>
+			<input
+				id="isbn"
+				type="text"
+				inputmode="numeric"
+				autocomplete="off"
+				bind:value={isbn}
+				placeholder="e.g. 978-84-204-1214-6"
+			/>
 		</div>
 	</div>
 

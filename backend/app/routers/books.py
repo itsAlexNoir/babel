@@ -6,6 +6,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..database import UPLOAD_DIR, get_db
+from ..isbn import isbn_search_term
 from ..models import Book, BookStatus
 from ..schemas import BookCreate, BookResponse, BookStats, BookUpdate, BorrowRequest, CountItem, LibraryStats, StatusUpdate
 from ..services.cover_service import fetch_cover_from_openlibrary
@@ -85,7 +86,7 @@ def get_library_stats(db: Session = Depends(get_db)):
 @router.get("", response_model=list[BookResponse])
 def list_books(
     status: BookStatus | None = None,
-    search: str | None = Query(None, description="Search by title or author"),
+    search: str | None = Query(None, description="Search by title, author or ISBN"),
     db: Session = Depends(get_db),
 ):
     query = db.query(Book)
@@ -93,7 +94,10 @@ def list_books(
         query = query.filter(Book.status == status)
     if search:
         term = f"%{search}%"
-        query = query.filter(or_(Book.title.ilike(term), Book.author.ilike(term)))
+        conditions = [Book.title.ilike(term), Book.author.ilike(term)]
+        if isbn_term := isbn_search_term(search):
+            conditions.append(Book.isbn.like(f"%{isbn_term}%"))
+        query = query.filter(or_(*conditions))
     return query.order_by(Book.updated_at.desc()).all()
 
 
@@ -199,7 +203,7 @@ async def fetch_cover(book_id: int, db: Session = Depends(get_db)):
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
 
-    cover_path = await fetch_cover_from_openlibrary(book.title, book.author, book_id, COVERS_DIR)
+    cover_path = await fetch_cover_from_openlibrary(book.title, book.author, book_id, COVERS_DIR, isbn=book.isbn)
     if not cover_path:
         raise HTTPException(status_code=404, detail="Cover not found on Open Library")
 

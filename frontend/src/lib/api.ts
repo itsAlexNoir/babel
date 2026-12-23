@@ -2,6 +2,25 @@ import type { Book, BookCreate, BookStats, BookStatus, BookUpdate, ImportResult,
 
 const BASE = '';
 
+/** Pull a readable message out of a FastAPI error body (e.g. an invalid ISBN). */
+function errorDetail(body: string): string {
+	try {
+		const { detail } = JSON.parse(body);
+		if (typeof detail === 'string') return detail;
+		if (Array.isArray(detail)) {
+			return detail.map((d) => String(d.msg ?? '').replace(/^Value error, /, '')).join('; ');
+		}
+	} catch {
+		/* not JSON */
+	}
+	return body;
+}
+
+export function errorMessage(e: unknown): string {
+	const msg = e instanceof Error ? e.message : String(e);
+	return msg.replace(/^\d{3}: /, '');
+}
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
 	const res = await fetch(`${BASE}${url}`, {
 		headers: { 'Content-Type': 'application/json', ...options?.headers },
@@ -9,7 +28,7 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 	});
 	if (!res.ok) {
 		const body = await res.text();
-		throw new Error(`${res.status}: ${body}`);
+		throw new Error(`${res.status}: ${errorDetail(body)}`);
 	}
 	if (res.status === 204) return undefined as T;
 	return res.json();

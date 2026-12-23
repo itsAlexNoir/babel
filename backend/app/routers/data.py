@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..database import DB_PATH, get_db
+from ..isbn import is_valid_isbn, normalize_isbn
 from ..models import Book, BookStatus
 
 router = APIRouter(prefix="/api/data", tags=["data"])
@@ -20,6 +21,7 @@ COLUMNS = [
     "title",
     "original_title",
     "author",
+    "isbn",
     "publisher",
     "original_pub_date",
     "publishing_date",
@@ -29,6 +31,8 @@ COLUMNS = [
     "cover_image_path",
     "status",
     "notes",
+    "translator",
+    "tags",
     "created_at",
     "updated_at",
 ]
@@ -127,8 +131,11 @@ async def import_csv_endpoint(file: UploadFile, db: Session = Depends(get_db)):
         publishing_date = _clean(row.get("año publicacion", ""))
         edition_date = _clean(row.get("año edicion", ""))
         language = _clean(row.get("idioma", ""))
+        isbn = _clean(row.get("isbn", "") or row.get("ISBN", ""))
+        if isbn:
+            isbn = normalize_isbn(isbn) if is_valid_isbn(normalize_isbn(isbn)) else None
 
-        key = (
+        key = ("isbn", isbn) if isbn else (
             title.lower(),
             author.lower() if author else None,
             publisher.lower() if publisher else None,
@@ -136,8 +143,12 @@ async def import_csv_endpoint(file: UploadFile, db: Session = Depends(get_db)):
             edition_date,
             language.lower() if language else None,
         )
-        if key in seen_this_run or _book_exists_in_db(
-            db, title, author, publisher, publishing_date, edition_date, language
+        if key in seen_this_run or (
+            db.query(Book).filter(Book.isbn == isbn).first() is not None
+            if isbn
+            else _book_exists_in_db(
+                db, title, author, publisher, publishing_date, edition_date, language
+            )
         ):
             skipped_duplicate += 1
             continue
@@ -155,6 +166,7 @@ async def import_csv_endpoint(file: UploadFile, db: Session = Depends(get_db)):
             title=title,
             original_title=original_title,
             author=author,
+            isbn=isbn,
             publisher=publisher,
             publishing_date=publishing_date,
             edition_date=edition_date,

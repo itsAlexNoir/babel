@@ -5,6 +5,7 @@ export interface Book {
 	title: string;
 	original_title: string | null;
 	author: string;
+	isbn: string | null;
 	publisher: string | null;
 	original_pub_date: string | null;
 	publishing_date: string | null;
@@ -27,6 +28,7 @@ export interface BookCreate {
 	title: string;
 	original_title?: string | null;
 	author: string;
+	isbn?: string | null;
 	publisher?: string | null;
 	original_pub_date?: string | null;
 	publishing_date?: string | null;
@@ -43,6 +45,7 @@ export interface BookUpdate {
 	title?: string | null;
 	original_title?: string | null;
 	author?: string | null;
+	isbn?: string | null;
 	publisher?: string | null;
 	original_pub_date?: string | null;
 	publishing_date?: string | null;
@@ -61,6 +64,7 @@ export interface OCRResult {
 	title: string | null;
 	original_title: string | null;
 	author: string | null;
+	isbn: string | null;
 	translator: string | null;
 	publisher: string | null;
 	original_pub_date: string | null;

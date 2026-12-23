@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { api } from '$lib/api';
+	import { api, errorMessage } from '$lib/api';
 	import type { BookCreate } from '$lib/types';
 	import BookForm from '$lib/components/BookForm.svelte';
 	import { toast } from '$lib/toast';
@@ -14,7 +14,7 @@
 			toast('Book added successfully!', 'success');
 			goto(`/books/${book.id}`);
 		} catch (err) {
-			toast('Failed to add book.', 'error');
+			toast(`Failed to add book: ${errorMessage(err)}`, 'error');
 		}
 		saving = false;
 	}

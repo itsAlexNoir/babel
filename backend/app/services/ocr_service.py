@@ -5,6 +5,7 @@ from difflib import SequenceMatcher
 from PIL import Image
 import pytesseract
 
+from ..isbn import find_isbn
 from ..schemas import OCRResult
 
 
@@ -224,6 +225,7 @@ def parse_copyright_page(raw_text: str) -> OCRResult:
                 result.original_pub_date = result.original_pub_date or years[0]
 
     result.language = _detect_language(raw_text)
+    result.isbn = find_isbn(raw_text)
     # A copyright page rarely shows the edition's own title; leave it for the user
     # rather than filling it with a legal notice.
     return result
@@ -300,13 +302,14 @@ def parse_book_data(raw_text: str) -> OCRResult:
             result.publishing_date = sorted_years[0]
 
     result.language = _detect_language(raw_text)
+    result.isbn = find_isbn(raw_text)
 
     return result
 
 
 FIELDS = [
     "title", "original_title", "author", "translator", "publisher",
-    "original_pub_date", "publishing_date", "language",
+    "original_pub_date", "publishing_date", "language", "isbn",
 ]
 
 

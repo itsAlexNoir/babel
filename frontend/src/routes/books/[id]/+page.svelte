@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { api } from '$lib/api';
+	import { api, errorMessage } from '$lib/api';
 	import type { Book, BookCreate } from '$lib/types';
 	import BookForm from '$lib/components/BookForm.svelte';
 	import BookCover from '$lib/components/BookCover.svelte';
@@ -53,8 +53,8 @@
 			book = await api.books.update(book.id, data);
 			editing = false;
 			toast('Book updated.', 'success');
-		} catch {
-			toast('Failed to update book.', 'error');
+		} catch (err) {
+			toast(`Failed to update book: ${errorMessage(err)}`, 'error');
 		}
 	}
 
@@ -262,6 +262,12 @@
 						<span class="info-label">Author</span>
 						<span class="info-value">{book.author}</span>
 					</div>
+					{#if book.isbn}
+						<div class="info-item">
+							<span class="info-label">ISBN</span>
+							<span class="info-value">{book.isbn}</span>
+						</div>
+					{/if}
 					{#if book.translator}
 						<div class="info-item">
 							<span class="info-label">Translator</span>
