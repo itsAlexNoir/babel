@@ -2,7 +2,7 @@
 
 A local library catalogue app for managing your book collection. Track books, mark them as borrowed or archived, upload covers, and extract book data from photos using OCR.
 
-**Stack:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker
+**Stack:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (macOS app)
 
 > **Platform note:** This guide targets macOS on Apple Silicon (M4/M3/M2/M1). The Docker images are built natively for `linux/arm64`.
 
@@ -188,9 +188,50 @@ docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv
 
 ---
 
+## Desktop App (macOS)
+
+Babel also runs as a native Mac app, `Babel.app`. It needs no Docker and no browser. The app starts the FastAPI backend on a free port on `127.0.0.1` and shows the interface in its own window. FastAPI also serves the frontend, built as a static single-page app.
+
+### Build and install
+
+```bash
+brew install uv node librsvg tesseract   # librsvg renders the icon; tesseract is for photo scanning
+desktop/build-macos-app.sh --install     # builds desktop/dist/Babel.app and copies it to /Applications
+```
+
+Leave out `--install` to only build. The script:
+
+1. builds the frontend with `BABEL_TARGET=desktop` (`adapter-static`)
+2. renders the icon from `desktop/icon/babel.svg`
+3. packages the app with PyInstaller (`desktop/babel.spec`)
+4. signs it ad hoc for this Mac
+
+Quit Babel before you reinstall it.
+
+To run the desktop app from the checkout without packaging it:
+
+```bash
+(cd frontend && BABEL_TARGET=desktop npm run build)
+cd backend && uv run --group desktop python -m app.desktop
+```
+
+### Desktop data, logs and first run
+
+| Path | Contents |
+| --- | --- |
+| `~/Library/Application Support/Babel/db/babel.db` | The desktop app's catalogue |
+| `~/Library/Application Support/Babel/uploads/covers/` | Its cover images |
+| `~/Library/Logs/Babel/babel.log` | Server and app log |
+
+The first time Babel starts, `Application Support/Babel/db/babel.db` does not exist yet. Babel then copies the database and the covers from this repo's `data_library/`. The copy uses SQLite's backup API, so it is safe while Docker is running. After that, the desktop app and Docker/dev have **separate** catalogues. To start over from `data_library/`, quit Babel, delete `~/Library/Application Support/Babel/db/babel.db`, and open Babel again.
+
+Only one Babel can run at a time; a second one shows an alert and exits. Export and Backup open a native Save dialog. Scanning uses Homebrew's `tesseract`. If it is missing, Babel shows a warning at start-up and everything else keeps working.
+
+---
+
 ## Where the data lives
 
-All persistent data is in `data_library/` at the repository root. This folder is git-ignored.
+For Docker and development runs, all persistent data is in `data_library/` at the repository root. This folder is git-ignored. The macOS app keeps its own copy in `~/Library/Application Support/Babel` (see [Desktop data, logs and first run](#desktop-data-logs-and-first-run)).
 
 | Path | Contents |
 | --- | --- |
@@ -327,7 +368,8 @@ babel/
 │   │   ├── models.py      # Book model
 │   │   ├── schemas.py     # Pydantic schemas
 │   │   ├── routers/       # API endpoints
-│   │   └── services/      # OCR + cover services
+│   │   ├── services/      # OCR + cover services
+│   │   └── desktop.py     # macOS app launcher (pywebview)
 │   ├── pyproject.toml     # Python dependencies (uv)
 │   └── Dockerfile
 ├── frontend/          # SvelteKit
@@ -340,6 +382,7 @@ babel/
 │   │       ├── api.ts          # Backend API client
 │   │       └── types.ts
 │   └── Dockerfile
+├── desktop/           # macOS app: build script, PyInstaller spec, icon
 ├── data_library/      # Persisted data (git-ignored)
 │   ├── db/babel.db        # SQLite database
 │   └── uploads/covers/    # Cover images

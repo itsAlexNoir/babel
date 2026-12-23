@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="100 100 824 824">
+  <title>Babel</title>
+  <!--
+    Babel app icon: one hexagonal gallery of Borges' Library of Babel, with a
+    shelf of books inside. Colors come from the app's design system
+    (docs/design-system.md): spot navy for the tile, paper/ink neutrals and
+    the "on loan" ochre for the books. Layout follows the macOS icon grid:
+    an 824 px rounded tile centred on a 1024 px canvas.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f5a8e"/>
+      <stop offset="1" stop-color="#1a3456"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="12" result="blur"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g>
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+    <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#sheen)"/>
+  </g>
+
+  <!-- The hexagonal gallery -->
+  <polygon points="512,214 770,363 770,661 512,810 254,661 254,363"
+           fill="#1a3456" fill-opacity="0.35"
+           stroke="#f4efe6" stroke-width="30" stroke-linejoin="round"/>
+
+  <!-- Books -->
+  <g>
+    <rect x="318" y="440" width="52" height="200" rx="4" fill="#f4efe6"/>
+    <rect x="376" y="404" width="40" height="236" rx="4" fill="#e29e47"/>
+    <rect x="422" y="460" width="58" height="180" rx="4" fill="#d9cdb8"/>
+    <rect x="486" y="420" width="44" height="220" rx="4" fill="#f4efe6"/>
+    <rect x="536" y="444" width="50" height="196" rx="4" fill="#c9b79a"/>
+    <!-- a book leaning on its neighbour -->
+    <rect x="654" y="440" width="44" height="200" rx="4" fill="#f4efe6"
+          transform="rotate(-20 654 640)"/>
+  </g>
+
+  <!-- Spine bands -->
+  <g fill="#1a3456" fill-opacity="0.55">
+    <rect x="318" y="470" width="52" height="8"/>
+    <rect x="318" y="486" width="52" height="4"/>
+    <rect x="376" y="590" width="40" height="10"/>
+    <rect x="422" y="488" width="58" height="6"/>
+    <rect x="486" y="452" width="44" height="6"/>
+    <rect x="486" y="596" width="44" height="6"/>
+    <rect x="536" y="476" width="50" height="10"/>
+  </g>
+
+  <!-- Shelf -->
+  <rect x="292" y="638" width="440" height="18" rx="4" fill="#f4efe6"/>
+</svg>
