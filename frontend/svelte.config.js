@@ -1,4 +1,10 @@
-import adapter from '@sveltejs/adapter-node';
+import nodeAdapter from '@sveltejs/adapter-node';
+import staticAdapter from '@sveltejs/adapter-static';
+
+// BABEL_TARGET=desktop builds a static single-page app that the FastAPI
+// backend serves inside the macOS app (see desktop/). The default build is
+// the Node server used by Docker.
+const desktop = process.env.BABEL_TARGET === 'desktop';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -7,7 +13,7 @@ const config = {
 		runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 	},
 	kit: {
-		adapter: adapter(),
+		adapter: desktop ? staticAdapter({ fallback: 'index.html' }) : nodeAdapter(),
 		csrf: {
 			// ORIGIN (docker-compose.yml) is http://localhost:3000. Also accept the other
 			// addresses of this machine, e.g. http://0.0.0.0:3000 from the "Listening on"

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { api } from '$lib/api';
 	import { toast } from '$lib/toast';
+	import { download } from '$lib/download';
 	import type { ImportResult } from '$lib/types';
 
 	let csvFile: File | null = $state(null);
@@ -28,12 +29,21 @@
 		}
 	}
 
+	async function save(path: string) {
+		try {
+			const saved = await download(path);
+			if (saved) toast(`Saved to ${saved}`, 'success');
+		} catch (err: any) {
+			toast(err.message || 'Download failed', 'error');
+		}
+	}
+
 	function handleExport() {
-		window.open(api.data.exportUrl(exportFormat), '_blank');
+		save(api.data.exportUrl(exportFormat));
 	}
 
 	function handleBackup() {
-		window.open(api.data.backupUrl(), '_blank');
+		save(api.data.backupUrl());
 	}
 </script>
 
