@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { value = '', placeholder = 'Search titles, authors, publishers…', onSearch }: {
+	let { value = '', placeholder = 'Search titles, authors, ISBN…', onSearch }: {
 		value?: string;
 		placeholder?: string;
 		onSearch: (query: string) => void;

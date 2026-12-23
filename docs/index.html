@@ -735,7 +735,7 @@ docker compose up --build</code></pre>
     <h3>2 · Adding a cover image</h3>
     <p>From the book's detail page you have two options:</p>
     <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
-      <li><strong style="color:var(--text);">Fetch Cover</strong> — searches <a href="https://openlibrary.org/">Open Library</a> by title and author and downloads the cover automatically. Works best for well-known books with an ISBN.</li>
+      <li><strong style="color:var(--text);">Fetch Cover</strong> — looks the book up on <a href="https://openlibrary.org/">Open Library</a> by ISBN (or by title and author if it has none) and downloads the cover automatically.</li>
       <li><strong style="color:var(--text);">Upload</strong> — click the Upload button to pick a local image (JPEG, PNG, or WebP).</li>
     </ul>
     <p>A book with no cover on file shows a generated placeholder instead of a blank box — a tinted card built from its title, author and publisher, colored by a hash of the title so the same book always gets the same tint.</p>
@@ -894,6 +894,7 @@ docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code
           <tr><td><code>idioma</code></td><td>Language</td><td></td></tr>
           <tr><td><code>traductor/a</code></td><td>Notes (Translator)</td><td>Combined into the Notes field</td></tr>
           <tr><td><code>etiquetas</code></td><td>Notes (Tags)</td><td>Combined into the Notes field</td></tr>
+          <tr><td><code>isbn</code></td><td>ISBN</td><td>Optional. Hyphens and spaces are stripped; invalid ISBNs are ignored. When present, it is used to detect duplicates</td></tr>
         </tbody>
       </table>
     </div>

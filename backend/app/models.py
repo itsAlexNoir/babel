@@ -20,6 +20,7 @@ class Book(Base):
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     original_title: Mapped[str | None] = mapped_column(String(500), nullable=True)
     author: Mapped[str] = mapped_column(String(300), nullable=False)
+    isbn: Mapped[str | None] = mapped_column(String(17), nullable=True)
     publisher: Mapped[str | None] = mapped_column(String(300), nullable=True)
     original_pub_date: Mapped[str | None] = mapped_column(String(20), nullable=True)
     publishing_date: Mapped[str | None] = mapped_column(String(20), nullable=True)

@@ -133,6 +133,7 @@ autor/a, título, título original, editorial, traductor/a, año publicacion, a�
 | `idioma` | Language | |
 | `traductor/a` | Notes (Translator) | Combined into the Notes field |
 | `etiquetas` | Notes (Tags) | Combined into the Notes field |
+| `isbn` | ISBN | Optional. Hyphens and spaces are stripped; invalid ISBNs are ignored. When present, it is used to detect duplicates |
 
 All books are imported with status **Available**.
 
@@ -248,7 +249,7 @@ If both files are empty, run the CSV import again. See [Importing from a CSV fil
 
 From the book's detail page you have two options:
 
-- **Fetch Cover** — Searches [Open Library](https://openlibrary.org/) by title and author and downloads the cover automatically. Works best for well-known books.
+- **Fetch Cover** — Looks the book up on [Open Library](https://openlibrary.org/) by ISBN, or by title and author if it has no ISBN, and downloads the cover automatically.
 - **Upload** — Click the Upload button to pick an image from your computer (JPEG, PNG, or WebP).
 
 A book with no cover on file shows a generated placeholder instead of a blank box — a tinted card built from its title, author and publisher, colored by a hash of the title so the same book always gets the same tint.

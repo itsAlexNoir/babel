@@ -30,6 +30,7 @@ def migrate(eng=None):
         ("borrower_name", "VARCHAR(300)"),
         ("borrowed_at", "DATETIME"),
         ("archived_at", "DATETIME"),
+        ("isbn", "VARCHAR(17)"),
     ]
     with target.connect() as conn:
         existing = {row[1] for row in conn.execute(text("PRAGMA table_info(books)"))}
