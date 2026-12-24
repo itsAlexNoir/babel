@@ -6,6 +6,7 @@
 	import BookForm from '$lib/components/BookForm.svelte';
 	import { toast } from '$lib/toast';
 	import { t, tn } from '$lib/i18n/index.svelte';
+	import { isAndroid } from '$lib/platform';
 
 	let files: File[] = $state([]);
 	let scanning = $state(false);
@@ -55,7 +56,7 @@
 
 {#if !result}
 	<div class="upload-section">
-		<ImageUpload bind:files />
+		<ImageUpload bind:files camera={isAndroid} />
 		{#if files.length > 0}
 			<button class="primary scan-btn" onclick={handleScan} disabled={scanning}>
 				{scanning ? t('scan.scanning') : tn('scan.button', files.length)}

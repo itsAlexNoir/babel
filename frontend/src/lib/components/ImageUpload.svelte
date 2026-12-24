@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { t } from '$lib/i18n/index.svelte';
 
-	let { files = $bindable([]), accept = 'image/*', multiple = true }: {
+	let { files = $bindable([]), accept = 'image/*', multiple = true, camera = false }: {
 		files: File[];
 		accept?: string;
 		multiple?: boolean;
+		/** Also offer a button that opens the camera directly (capture="environment"). */
+		camera?: boolean;
 	} = $props();
 
 	let dragging = $state(false);
 	let inputEl: HTMLInputElement;
+	let cameraEl: HTMLInputElement | undefined = $state();
 
 	function handleDrop(e: DragEvent) {
 		e.preventDefault();
@@ -23,6 +26,8 @@
 		if (target.files) {
 			addFiles(Array.from(target.files));
 		}
+		// Clear it so the same file, or a second photo, fires `change` again.
+		target.value = '';
 	}
 
 	function addFiles(newFiles: File[]) {
@@ -49,6 +54,14 @@
 	<p>{t('upload.drop')}</p>
 	<span class="hint">{t('upload.hint')}</span>
 </div>
+
+{#if camera}
+	<input bind:this={cameraEl} type="file" accept="image/*" capture="environment" onchange={handleSelect} hidden />
+	<button type="button" class="camera-btn" onclick={() => cameraEl?.click()}>
+		<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+		{t('upload.camera')}
+	</button>
+{/if}
 
 {#if files.length > 0}
 	<div class="previews">
@@ -89,6 +102,15 @@
 
 	.hint {
 		font-size: 0.75rem;
+	}
+
+	.camera-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+		margin-top: 0.75rem;
 	}
 
 	.previews {

@@ -10,18 +10,58 @@ const OCR_LANGS = ['spa', 'eng']; // same as OCR_LANG = "spa+eng" in ocr_service
 /** Phone photos are 12 MP or more; this is plenty for reading a page and keeps it quick. */
 const MAX_SIDE = 2600;
 
-async function toCanvas(file: File): Promise<HTMLCanvasElement> {
+/** Decode through an <img>: the browser's most tolerant decoder; it applies EXIF rotation too. */
+function decodeWithImg(blob: Blob): Promise<HTMLImageElement> {
+	return new Promise((resolve, reject) => {
+		const url = URL.createObjectURL(blob);
+		const img = new Image();
+		img.onload = () => {
+			URL.revokeObjectURL(url);
+			resolve(img);
+		};
+		img.onerror = () => {
+			URL.revokeObjectURL(url);
+			reject(new Error('img decode failed'));
+		};
+		img.src = url;
+	});
+}
+
+type Decoded = { source: CanvasImageSource; width: number; height: number; close?: () => void };
+
+async function decode(file: File): Promise<Decoded> {
+	// A picked gallery photo is a File backed by an Android content:// URI, which the
+	// WebView reads lazily. Copy it into memory once so every decoder below gets plain bytes.
+	const blob = new Blob([await file.arrayBuffer()], { type: file.type || 'image/jpeg' });
+	const errors: string[] = [];
 	// EXIF rotation is applied, like ImageOps.exif_transpose in the Python version.
-	const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-	const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+	try {
+		const b = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+		return { source: b, width: b.width, height: b.height, close: () => b.close() };
+	} catch (e) {
+		errors.push(`createImageBitmap: ${e}`);
+	}
+	try {
+		const img = await decodeWithImg(blob);
+		return { source: img, width: img.naturalWidth, height: img.naturalHeight };
+	} catch (e) {
+		errors.push(`img: ${e}`);
+	}
+	throw new Error(errors.join('; '));
+}
+
+async function toCanvas(file: File): Promise<HTMLCanvasElement> {
+	const image = await decode(file);
+	const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
 	const canvas = document.createElement('canvas');
-	canvas.width = Math.round(bitmap.width * scale);
-	canvas.height = Math.round(bitmap.height * scale);
-	const ctx = canvas.getContext('2d')!;
+	canvas.width = Math.round(image.width * scale);
+	canvas.height = Math.round(image.height * scale);
+	const ctx = canvas.getContext('2d');
+	if (!ctx) throw new Error(`no 2d context for ${canvas.width}x${canvas.height} canvas`);
 	ctx.fillStyle = '#fff';
 	ctx.fillRect(0, 0, canvas.width, canvas.height);
-	ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-	bitmap.close();
+	ctx.drawImage(image.source, 0, 0, canvas.width, canvas.height);
+	image.close?.();
 	return canvas;
 }
 
@@ -35,8 +75,13 @@ export async function extract(files: File[]): Promise<OCRResult> {
 		}
 		try {
 			canvases.push(await toCanvas(file));
-		} catch {
-			throw apiError(400, 'ocr_unreadable', { filename: file.name });
+		} catch (e) {
+			// Keep the browser's own reason in the message: it is the only clue a release build gives.
+			const reason = e instanceof Error ? e.message : String(e);
+			console.error('[ocr] could not read', file.name, file.type, file.size, reason);
+			const err = apiError(400, 'ocr_unreadable', { filename: file.name });
+			err.message += ` [${file.type || 'no type'}, ${file.size} B: ${reason}]`;
+			throw err;
 		}
 	}
 

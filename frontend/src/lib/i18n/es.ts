@@ -56,6 +56,7 @@ export const es: Record<MessageKey, string> = {
 	'tags.remove': 'Quitar {tag}',
 	'upload.drop': 'Suelta las imágenes aquí o haz clic para elegirlas',
 	'upload.hint': 'Admite JPEG, PNG y WebP',
+	'upload.camera': 'Hacer una foto',
 	'cover.alt': 'Portada de {title}',
 
 	// Lend dialog

@@ -57,6 +57,7 @@ export const en = {
 	'tags.remove': 'Remove {tag}',
 	'upload.drop': 'Drop images here or click to browse',
 	'upload.hint': 'Supports JPEG, PNG, WebP',
+	'upload.camera': 'Take a photo',
 	'cover.alt': '{title} cover',
 
 	// Lend dialog
