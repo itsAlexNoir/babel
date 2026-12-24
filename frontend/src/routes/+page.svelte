@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api';
 	import type { BookStats } from '$lib/types';
+	import { t } from '$lib/i18n/index.svelte';
 
 	let stats: BookStats | null = $state(null);
 
@@ -15,33 +16,33 @@
 </script>
 
 <div class="home">
-	<p class="eyebrow">Library catalogue</p>
-	<h1>A record of every book<br />that has passed through here.</h1>
+	<p class="eyebrow">{t('home.eyebrow')}</p>
+	<h1>{t('home.headline1')}<br />{t('home.headline2')}</h1>
 
 	{#if stats}
 		<div class="stats">
 			<a href="/books" class="stat">
 				<span class="num">{stats.total}</span>
-				<span class="lbl">Total books</span>
+				<span class="lbl">{t('home.total')}</span>
 			</a>
 			<a href="/books?status=available" class="stat">
 				<span class="num">{stats.available}</span>
-				<span class="lbl">On shelf</span>
+				<span class="lbl">{t('status.onShelf')}</span>
 			</a>
 			<a href="/books?status=borrowed" class="stat">
 				<span class="num">{stats.borrowed}</span>
-				<span class="lbl">On loan</span>
+				<span class="lbl">{t('status.onLoan')}</span>
 			</a>
 			<a href="/books?status=archived" class="stat">
 				<span class="num">{stats.archived}</span>
-				<span class="lbl">Archived</span>
+				<span class="lbl">{t('status.archived')}</span>
 			</a>
 		</div>
 	{/if}
 
 	<div class="actions">
-		<a href="/books/new"><button class="primary">Add a book</button></a>
-		<a href="/scan"><button>Scan a book</button></a>
+		<a href="/books/new"><button class="primary">{t('home.add')}</button></a>
+		<a href="/scan"><button>{t('home.scan')}</button></a>
 	</div>
 </div>
 

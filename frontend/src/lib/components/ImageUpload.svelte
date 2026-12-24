@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from '$lib/i18n/index.svelte';
+
 	let { files = $bindable([]), accept = 'image/*', multiple = true }: {
 		files: File[];
 		accept?: string;
@@ -44,8 +46,8 @@
 >
 	<input bind:this={inputEl} type="file" {accept} {multiple} onchange={handleSelect} hidden />
 	<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-	<p>Drop images here or click to browse</p>
-	<span class="hint">Supports JPEG, PNG, WebP</span>
+	<p>{t('upload.drop')}</p>
+	<span class="hint">{t('upload.hint')}</span>
 </div>
 
 {#if files.length > 0}
@@ -53,7 +55,7 @@
 		{#each files as file, i}
 			<div class="preview">
 				<img src={URL.createObjectURL(file)} alt={file.name} />
-				<button class="remove" onclick={() => removeFile(i)}>&times;</button>
+				<button class="remove" onclick={() => removeFile(i)} aria-label={t('common.remove')}>&times;</button>
 			</div>
 		{/each}
 	</div>

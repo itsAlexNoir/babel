@@ -2,6 +2,7 @@
 	import type { Book } from '$lib/types';
 	import BookCard from './BookCard.svelte';
 	import BookCover from './BookCover.svelte';
+	import { t } from '$lib/i18n/index.svelte';
 
 	type SortKey = 'title' | 'author' | 'publisher' | 'year' | 'added';
 	type SortDir = 'asc' | 'desc';
@@ -16,7 +17,7 @@
 		sortDir = $bindable('desc'),
 		page = $bindable(1),
 		pageSize = 40,
-		emptyTitle = 'No books found.',
+		emptyTitle = undefined,
 		emptyBody = '',
 		emptyActionLabel,
 		onEmptyAction,
@@ -30,19 +31,13 @@
 		sortDir?: SortDir;
 		page?: number;
 		pageSize?: number;
-		emptyTitle?: string;
+		emptyTitle?: string | undefined;
 		emptyBody?: string;
 		emptyActionLabel?: string;
 		onEmptyAction?: () => void;
 	} = $props();
 
-	const SORT_LABELS: Record<SortKey, string> = {
-		title: 'Title',
-		author: 'Author',
-		publisher: 'Publisher',
-		year: 'Year',
-		added: 'Recently added',
-	};
+	const sortLabel = (key: SortKey) => t(`list.sort.${key}`);
 	const SORT_KEYS: SortKey[] = ['added', 'title', 'author', 'publisher', 'year'];
 
 	function toggleSort(key: SortKey) {
@@ -89,7 +84,7 @@
 
 {#if books.length === 0}
 	<div class="empty">
-		<h3>{emptyTitle}</h3>
+		<h3>{emptyTitle ?? t('list.empty')}</h3>
 		{#if emptyBody}<p>{emptyBody}</p>{/if}
 		{#if emptyActionLabel && onEmptyAction}
 			<button class="small" onclick={onEmptyAction}>{emptyActionLabel}</button>
@@ -98,10 +93,10 @@
 {:else}
 	{#if viewMode === 'grid'}
 		<div class="sort-row">
-			<span class="eyebrow">Sort</span>
+			<span class="eyebrow">{t('list.sort')}</span>
 			{#each SORT_KEYS as key}
 				<button class="sort-link" class:on={sortKey === key} onclick={() => toggleSort(key)}>
-					{SORT_LABELS[key]}
+					{sortLabel(key)}
 					{#if sortKey === key}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
 				</button>
 			{/each}
@@ -116,16 +111,16 @@
 			<div class="row head" style:grid-template-columns={COLS}>
 				<span></span>
 				<button class="col-sort" class:on={sortKey === 'title'} onclick={() => toggleSort('title')}>
-					Title / Author {#if sortKey === 'title' || sortKey === 'author'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
+					{t('list.titleAuthor')} {#if sortKey === 'title' || sortKey === 'author'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
 				</button>
-				<span class="eyebrow">Tags</span>
+				<span class="eyebrow">{t('list.tags')}</span>
 				<button class="col-sort" class:on={sortKey === 'publisher'} onclick={() => toggleSort('publisher')}>
-					Publisher {#if sortKey === 'publisher'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
+					{t('list.publisher')} {#if sortKey === 'publisher'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
 				</button>
 				<button class="col-sort" class:on={sortKey === 'year'} onclick={() => toggleSort('year')}>
-					Year {#if sortKey === 'year'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
+					{t('list.year')} {#if sortKey === 'year'}<span class="arrow">{sortDir === 'asc' ? '↑' : '↓'}</span>{/if}
 				</button>
-				<span class="eyebrow">Status</span>
+				<span class="eyebrow">{t('list.status')}</span>
 				<span></span>
 			</div>
 			{#each pageBooks as book (book.id)}
@@ -151,21 +146,21 @@
 					<span class="col-year mono">{year(book) ?? '—'}</span>
 					<span class="col-status">
 						{#if book.status === 'available'}
-							<span class="stat avail"><span class="dot"></span>On shelf</span>
+							<span class="stat avail"><span class="dot"></span>{t('status.onShelf')}</span>
 						{:else if book.status === 'borrowed'}
 							<span class="stat out"><span class="dot"></span>{book.borrower_name}</span>
 						{:else}
-							<span class="stat arch">Archived</span>
+							<span class="stat arch">{t('status.archived')}</span>
 						{/if}
 					</span>
 					<span class="col-actions">
 						{#if showActions && onAction}
 							{#if book.status === 'available'}
-								<button class="small quiet" onclick={() => onAction('borrow', book)}>Lend</button>
+								<button class="small quiet" onclick={() => onAction('borrow', book)}>{t('action.lend')}</button>
 							{:else if book.status === 'borrowed'}
-								<button class="small quiet" onclick={() => onAction('return', book)}>Return</button>
+								<button class="small quiet" onclick={() => onAction('return', book)}>{t('action.return')}</button>
 							{:else}
-								<button class="small quiet" onclick={() => onAction('restore', book)}>Restore</button>
+								<button class="small quiet" onclick={() => onAction('restore', book)}>{t('action.restore')}</button>
 							{/if}
 						{/if}
 					</span>
@@ -175,11 +170,11 @@
 	{/if}
 
 	<div class="pagination">
-		<span class="range">Rows <span class="mono">{rangeStart}–{rangeEnd}</span> of <span class="mono">{sortedBooks.length}</span></span>
+		<span class="range">{t('list.rows')} <span class="mono">{rangeStart}–{rangeEnd}</span> {t('list.of')} <span class="mono">{sortedBooks.length}</span></span>
 		<div class="pager">
-			<button class="quiet-btn" disabled={safePage <= 1} onclick={() => (page = safePage - 1)}>← Previous</button>
+			<button class="quiet-btn" disabled={safePage <= 1} onclick={() => (page = safePage - 1)}>{t('list.previous')}</button>
 			<span class="mono page-indicator">{safePage} / {pageCount}</span>
-			<button class="quiet-btn" disabled={safePage >= pageCount} onclick={() => (page = safePage + 1)}>Next →</button>
+			<button class="quiet-btn" disabled={safePage >= pageCount} onclick={() => (page = safePage + 1)}>{t('list.next')}</button>
 		</div>
 	</div>
 {/if}

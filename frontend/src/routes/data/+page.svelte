@@ -3,6 +3,7 @@
 	import { toast } from '$lib/toast';
 	import { download } from '$lib/download';
 	import type { ImportResult } from '$lib/types';
+	import { t, tn } from '$lib/i18n/index.svelte';
 
 	let csvFile: File | null = $state(null);
 	let importing = $state(false);
@@ -21,9 +22,9 @@
 		importResult = null;
 		try {
 			importResult = await api.data.importCsv(csvFile);
-			toast(`Imported ${importResult.added} books`, 'success');
+			toast(tn('toast.imported', importResult.added), 'success');
 		} catch (err: any) {
-			toast(err.message || 'Import failed', 'error');
+			toast(err.message || t('toast.importFailed'), 'error');
 		} finally {
 			importing = false;
 		}
@@ -32,9 +33,9 @@
 	async function save(path: string) {
 		try {
 			const saved = await download(path);
-			if (saved) toast(`Saved to ${saved}`, 'success');
+			if (saved) toast(t('toast.savedTo', { path: saved }), 'success');
 		} catch (err: any) {
-			toast(err.message || 'Download failed', 'error');
+			toast(err.message || t('toast.downloadFailed'), 'error');
 		}
 	}
 
@@ -48,28 +49,25 @@
 </script>
 
 <div class="data-page">
-	<h1>Data Management</h1>
+	<h1>{t('data.title')}</h1>
 
 	<!-- Import CSV -->
 	<section class="card">
-		<h2>Import CSV</h2>
-		<p class="description">
-			Import books from a CSV with columns: autor/a, título, título original, editorial,
-			traductor/a, año publicacion, año edicion, idioma, etiquetas.
-		</p>
+		<h2>{t('data.importTitle')}</h2>
+		<p class="description">{t('data.importDescription')}</p>
 		<div class="import-controls">
 			<input type="file" accept=".csv" onchange={onFileChange} />
 			<button class="primary" onclick={handleImport} disabled={!csvFile || importing}>
-				{importing ? 'Importing…' : 'Import'}
+				{importing ? t('data.importing') : t('data.import')}
 			</button>
 		</div>
 		{#if importResult}
 			<div class="result">
-				<span class="result-item success">Added: {importResult.added}</span>
-				<span class="result-item">Duplicates skipped: {importResult.skipped_duplicate}</span>
-				<span class="result-item">Missing title: {importResult.skipped_missing}</span>
+				<span class="result-item success">{t('data.added', { count: importResult.added })}</span>
+				<span class="result-item">{t('data.duplicates', { count: importResult.skipped_duplicate })}</span>
+				<span class="result-item">{t('data.missing', { count: importResult.skipped_missing })}</span>
 				{#if importResult.errors > 0}
-					<span class="result-item error">Errors: {importResult.errors}</span>
+					<span class="result-item error">{t('data.errors', { count: importResult.errors })}</span>
 				{/if}
 			</div>
 		{/if}
@@ -77,23 +75,23 @@
 
 	<!-- Export Database -->
 	<section class="card">
-		<h2>Export Database</h2>
-		<p class="description">Download the full catalogue in your preferred format.</p>
+		<h2>{t('data.exportTitle')}</h2>
+		<p class="description">{t('data.exportDescription')}</p>
 		<div class="export-controls">
 			<select bind:value={exportFormat}>
 				<option value="json">JSON</option>
 				<option value="csv">CSV</option>
 				<option value="jsonl">JSONL</option>
 			</select>
-			<button class="primary" onclick={handleExport}>Download Export</button>
+			<button class="primary" onclick={handleExport}>{t('data.exportButton')}</button>
 		</div>
 	</section>
 
 	<!-- Backup -->
 	<section class="card">
-		<h2>Database Backup</h2>
-		<p class="description">Download a raw copy of the SQLite database file.</p>
-		<button class="primary" onclick={handleBackup}>Download Backup</button>
+		<h2>{t('data.backupTitle')}</h2>
+		<p class="description">{t('data.backupDescription')}</p>
+		<button class="primary" onclick={handleBackup}>{t('data.backupButton')}</button>
 	</section>
 </div>
 

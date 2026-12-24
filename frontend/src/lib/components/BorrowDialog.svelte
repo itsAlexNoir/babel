@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Book } from '$lib/types';
+	import { t } from '$lib/i18n/index.svelte';
 
 	let { book, onConfirm, onClose }: {
 		book: Book | null;
@@ -35,20 +36,20 @@
 >
 	{#if book}
 		<form onsubmit={submit}>
-			<h2>Lend book</h2>
+			<h2>{t('borrow.title')}</h2>
 			<p class="book-title">{book.title}</p>
-			<label for="borrower">Borrower's name</label>
+			<label for="borrower">{t('borrow.name')}</label>
 			<input
 				id="borrower"
 				type="text"
 				bind:value={borrowerName}
-				placeholder="Enter name..."
+				placeholder={t('borrow.placeholder')}
 				required
 				autofocus
 			/>
 			<div class="actions">
-				<button type="button" onclick={onClose}>Cancel</button>
-				<button type="submit" class="primary" disabled={!borrowerName.trim()}>Confirm</button>
+				<button type="button" onclick={onClose}>{t('common.cancel')}</button>
+				<button type="submit" class="primary" disabled={!borrowerName.trim()}>{t('common.confirm')}</button>
 			</div>
 		</form>
 	{/if}

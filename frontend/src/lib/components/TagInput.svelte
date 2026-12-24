@@ -2,7 +2,9 @@
 	// Presents the semicolon-separated `tags` string the API stores as a row
 	// of removable chips instead of raw text — the value stays a plain
 	// "a; b; c" string on the wire, so nothing on the backend has to change.
-	let { value = $bindable(''), id, placeholder = 'Add tag…' }: {
+	import { t } from '$lib/i18n/index.svelte';
+
+	let { value = $bindable(''), id, placeholder = undefined }: {
 		value?: string;
 		id?: string;
 		placeholder?: string;
@@ -45,7 +47,7 @@
 	{#each tags as tag, i}
 		<span class="chip">
 			{tag}
-			<button type="button" onclick={() => removeTag(i)} aria-label="Remove {tag}">
+			<button type="button" onclick={() => removeTag(i)} aria-label={t('tags.remove', { tag })}>
 				<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
 			</button>
 		</span>
@@ -57,7 +59,7 @@
 		bind:value={draft}
 		onkeydown={handleKeydown}
 		onblur={commitDraft}
-		placeholder={tags.length ? '' : placeholder}
+		placeholder={tags.length ? '' : (placeholder ?? t('tags.add'))}
 	/>
 </div>
 
