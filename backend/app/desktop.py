@@ -82,8 +82,39 @@ def _setup_logging() -> None:
         sys.stdout = sys.stderr = stream
 
 
+# Alert texts, Spanish when the system language is Spanish. The keys are the
+# English texts, so a missing translation falls back to English.
+_ES = {
+    "Babel is already open.": "Babel ya está abierto.",
+    "Switch to the open Babel window instead.": "Cambia a la ventana de Babel que ya está abierta.",
+    "Tesseract is not installed.": "Tesseract no está instalado.",
+    "Babel works, but scanning book photos needs it. Install it with: brew install tesseract": (
+        "Babel funciona, pero escanear fotos de libros lo necesita. "
+        "Instálalo con: brew install tesseract"
+    ),
+    "Babel could not start.": "Babel no pudo iniciarse.",
+}
+
+
+def _system_is_spanish() -> bool:
+    try:
+        out = subprocess.run(
+            ["defaults", "read", "-g", "AppleLanguages"],
+            capture_output=True, text=True, timeout=5, check=False,
+        ).stdout
+    except Exception:
+        return False
+    langs = [l.strip(' ",()') for l in out.splitlines() if l.strip(' ,()')]
+    return bool(langs) and langs[0].lower().startswith("es")
+
+
+def _tr(text: str) -> str:
+    return _ES.get(text, text) if _system_is_spanish() else text
+
+
 def _alert(message: str, detail: str = "") -> None:
     """Show a native alert before (or without) a window."""
+    message, detail = _tr(message), _tr(detail)
     script = f"display alert {json.dumps(message)} message {json.dumps(detail)} as critical"
     subprocess.run(["osascript", "-e", script], check=False)
 
@@ -245,7 +276,11 @@ def main() -> None:
 
     if not _wait_until_healthy(base_url):
         log.error("Backend did not start on %s", base_url)
-        _alert("Babel could not start.", f"Details are in {LOG_DIR}/babel.log.")
+        _alert(
+            "Babel could not start.",
+            (f"Los detalles están en {LOG_DIR}/babel.log." if _system_is_spanish()
+             else f"Details are in {LOG_DIR}/babel.log."),
+        )
         server.should_exit = True
         return
 
