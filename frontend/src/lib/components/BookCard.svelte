@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Book } from '$lib/types';
 	import BookCover from './BookCover.svelte';
+	import { t } from '$lib/i18n/index.svelte';
 
 	let { book, showActions = false, onAction }: {
 		book: Book;
@@ -19,7 +20,7 @@
 		{#if book.status === 'borrowed'}
 			<span class="stat out"><span class="dot"></span>{book.borrower_name}</span>
 		{:else if book.status === 'archived'}
-			<span class="stat arch">Archived</span>
+			<span class="stat arch">{t('status.archived')}</span>
 		{:else}
 			<span class="meta mono">{book.publisher ?? '—'}{#if year} · {year}{/if}</span>
 		{/if}
@@ -27,11 +28,11 @@
 	{#if showActions && onAction}
 		<div class="actions">
 			{#if book.status === 'available'}
-				<button class="small" onclick={(e) => { e.preventDefault(); onAction('borrow', book); }}>Lend</button>
+				<button class="small" onclick={(e) => { e.preventDefault(); onAction('borrow', book); }}>{t('action.lend')}</button>
 			{:else if book.status === 'borrowed'}
-				<button class="small" onclick={(e) => { e.preventDefault(); onAction('return', book); }}>Return</button>
+				<button class="small" onclick={(e) => { e.preventDefault(); onAction('return', book); }}>{t('action.return')}</button>
 			{:else if book.status === 'archived'}
-				<button class="small" onclick={(e) => { e.preventDefault(); onAction('restore', book); }}>Restore</button>
+				<button class="small" onclick={(e) => { e.preventDefault(); onAction('restore', book); }}>{t('action.restore')}</button>
 			{/if}
 		</div>
 	{/if}

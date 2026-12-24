@@ -8,6 +8,7 @@
 	import BookCover from '$lib/components/BookCover.svelte';
 	import BorrowDialog from '$lib/components/BorrowDialog.svelte';
 	import { toast } from '$lib/toast';
+	import { t, fmtDate, langLabel } from '$lib/i18n/index.svelte';
 
 	let book: Book | null = $state(null);
 	let editing = $state(false);
@@ -30,7 +31,7 @@
 		try {
 			book = await api.books.get(bookId);
 		} catch {
-			toast('Book not found.', 'error');
+			toast(t('toast.notFound'), 'error');
 			goto('/books');
 		}
 		loading = false;
@@ -52,9 +53,9 @@
 		try {
 			book = await api.books.update(book.id, data);
 			editing = false;
-			toast('Book updated.', 'success');
+			toast(t('toast.updated'), 'success');
 		} catch (err) {
-			toast(`Failed to update book: ${errorMessage(err)}`, 'error');
+			toast(t('toast.updateFailed', { reason: errorMessage(err) }), 'error');
 		}
 	}
 
@@ -62,10 +63,10 @@
 		if (!book) return;
 		try {
 			await api.books.delete(book.id);
-			toast('Book deleted.', 'success');
+			toast(t('toast.deleted'), 'success');
 			goto('/books');
 		} catch {
-			toast('Failed to delete book.', 'error');
+			toast(t('toast.deleteFailed'), 'error');
 			confirmDeleteOpen = false;
 		}
 	}
@@ -74,9 +75,9 @@
 		if (!book) return;
 		try {
 			book = await api.books.updateStatus(book.id, status);
-			toast(`Book marked as ${status}.`, 'success');
+			toast(t('toast.markedAs', { status: t(`status.${status}`).toLowerCase() }), 'success');
 		} catch {
-			toast('Failed to update status.', 'error');
+			toast(t('toast.statusFailed'), 'error');
 		}
 	}
 
@@ -85,9 +86,9 @@
 		try {
 			book = await api.books.borrow(book.id, borrowerName);
 			borrowing = false;
-			toast(`Lent to ${book.borrower_name}.`, 'success');
+			toast(t('toast.lentShort', { name: book.borrower_name ?? '' }), 'success');
 		} catch {
-			toast('Failed to mark as borrowed.', 'error');
+			toast(t('toast.borrowFailed'), 'error');
 		}
 	}
 
@@ -96,9 +97,9 @@
 		try {
 			book = await api.books.uploadCover(book.id, coverFile[0]);
 			coverFile = null;
-			toast('Cover uploaded.', 'success');
+			toast(t('toast.coverUploaded'), 'success');
 		} catch {
-			toast('Failed to upload cover.', 'error');
+			toast(t('toast.coverUploadFailed'), 'error');
 		}
 	}
 
@@ -108,9 +109,9 @@
 		closeMenu();
 		try {
 			book = await api.books.fetchCover(book.id);
-			toast('Cover fetched from Open Library.', 'success');
+			toast(t('toast.coverFetched'), 'success');
 		} catch {
-			toast('Cover not found on Open Library.', 'error');
+			toast(t('toast.coverNotFound'), 'error');
 		}
 		fetchingCover = false;
 	}
@@ -123,13 +124,16 @@
 		if (!book) return;
 		try {
 			book = await api.books.update(book.id, { [field]: value ? value + 'T00:00:00' : null });
-			toast('Date updated.', 'success');
+			toast(t('toast.dateUpdated'), 'success');
 		} catch {
-			toast('Failed to update date.', 'error');
+			toast(t('toast.dateFailed'), 'error');
 		}
 		if (field === 'borrowed_at') editingBorrowedAt = false;
 		else editingArchivedAt = false;
 	}
+
+	// The title is set in italics inside the translated sentence, so split around it.
+	const deleteHeading = $derived(t('detail.deleteTitle', { title: '\u0000' }).split('\u0000'));
 
 	const tags = $derived.by(() => {
 		const b = book;
@@ -138,21 +142,21 @@
 </script>
 
 {#if loading}
-	<p class="loading">Loading…</p>
+	<p class="loading">{t('common.loading')}</p>
 {:else if book}
 	{#if editing}
 		<div class="page-header">
-			<h1>Edit book</h1>
+			<h1>{t('detail.editTitle')}</h1>
 		</div>
 		<div class="form-container">
-			<BookForm initial={book} submitLabel="Update book" onSubmit={handleUpdate} onCancel={() => (editing = false)} />
+			<BookForm initial={book} submitLabel={t('detail.update')} onSubmit={handleUpdate} onCancel={() => (editing = false)} />
 		</div>
 	{:else}
 		<div class="crumb">
-			<a href="/books" class="back" aria-label="Back to catalogue">
+			<a href="/books" class="back" aria-label={t('detail.back')}>
 				<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
 			</a>
-			<a href="/books">Catalogue</a>
+			<a href="/books">{t('nav.catalogue')}</a>
 			{#if tags[0]}
 				<span class="sep">/</span>
 				<a href="/books?tags={encodeURIComponent(tags[0])}">{tags[0]}</a>
@@ -160,10 +164,10 @@
 			<div class="spacer"></div>
 			<button onclick={() => (editing = true)}>
 				<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-				Edit
+				{t('common.edit')}
 			</button>
 			<div class="menu-wrap">
-				<button class="icon-only" onclick={() => (menuOpen = !menuOpen)} aria-label="More actions">
+				<button class="icon-only" onclick={() => (menuOpen = !menuOpen)} aria-label={t('detail.more')}>
 					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>
 				</button>
 				{#if menuOpen}
@@ -171,10 +175,10 @@
 					<div class="menu-backdrop" onclick={closeMenu}></div>
 					<div class="menu">
 						<button onclick={handleFetchCover} disabled={fetchingCover}>
-							{fetchingCover ? 'Fetching cover…' : 'Fetch cover art'}
+							{fetchingCover ? t('detail.fetchingCoverMenu') : t('detail.fetchCoverMenu')}
 						</button>
 						<div class="menu-rule"></div>
-						<button class="danger-item" onclick={() => { menuOpen = false; confirmDeleteOpen = true; }}>Delete book…</button>
+						<button class="danger-item" onclick={() => { menuOpen = false; confirmDeleteOpen = true; }}>{t('detail.delete')}</button>
 					</div>
 				{/if}
 			</div>
@@ -185,15 +189,15 @@
 				<div class="cover-frame"><BookCover {book} size="l" /></div>
 				<div class="cover-actions">
 					<button class="small" onclick={handleFetchCover} disabled={fetchingCover}>
-						{fetchingCover ? 'Fetching…' : 'Fetch cover'}
+						{fetchingCover ? t('detail.fetching') : t('detail.fetchCover')}
 					</button>
 					<label class="upload-label small">
-						Upload…
+						{t('detail.upload')}
 						<input type="file" accept="image/*" bind:files={coverFile} onchange={handleCoverUpload} hidden />
 					</label>
 				</div>
 				{#if !book.cover_image_path}
-					<p class="cover-hint">No cover on file — set from title, author and publisher.</p>
+					<p class="cover-hint">{t('detail.noCover')}</p>
 				{/if}
 			</div>
 
@@ -204,43 +208,43 @@
 						<p class="original-title">{book.original_title}</p>
 					{/if}
 					<p class="byline">
-						{book.author}{#if book.translator} &nbsp;·&nbsp; translated by {book.translator}{/if}
+						{book.author}{#if book.translator} &nbsp;·&nbsp; {t('detail.translatedBy', { name: book.translator })}{/if}
 					</p>
 				</div>
 
 				<div class="status-bar">
 					{#if book.status === 'available'}
-						<span class="stat" style="color: var(--color-avail)"><span class="dot"></span>On the shelf</span>
+						<span class="stat" style="color: var(--color-avail)"><span class="dot"></span>{t('status.onTheShelf')}</span>
 					{:else if book.status === 'borrowed'}
-						<span class="stat out"><span class="dot"></span>{book.borrower_name ?? 'Unknown'}</span>
+						<span class="stat out"><span class="dot"></span>{book.borrower_name ?? t('detail.unknownBorrower')}</span>
 					{:else}
-						<span class="stat arch">Archived</span>
+						<span class="stat arch">{t('status.archived')}</span>
 					{/if}
 
 					{#if book.status === 'borrowed'}
 						{#if editingBorrowedAt}
 							<form class="date-edit-form" onsubmit={(e) => { e.preventDefault(); handleDateUpdate('borrowed_at', borrowedAtValue); }}>
 								<input type="date" bind:value={borrowedAtValue} />
-								<button type="submit" class="primary small">Save</button>
-								<button type="button" class="small" onclick={() => (editingBorrowedAt = false)}>Cancel</button>
+								<button type="submit" class="primary small">{t('common.save')}</button>
+								<button type="button" class="small" onclick={() => (editingBorrowedAt = false)}>{t('common.cancel')}</button>
 							</form>
 						{:else if book.borrowed_at}
 							<span class="date-note">
-								since <span class="mono">{new Date(book.borrowed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
-								<button class="icon-btn" type="button" onclick={() => { borrowedAtValue = toDateInputValue(book!.borrowed_at); editingBorrowedAt = true; }} title="Edit date">✎</button>
+								{t('detail.since')} <span class="mono">{fmtDate(book.borrowed_at)}</span>
+								<button class="icon-btn" type="button" onclick={() => { borrowedAtValue = toDateInputValue(book!.borrowed_at); editingBorrowedAt = true; }} title={t('detail.editDate')} aria-label={t('detail.editDate')}>✎</button>
 							</span>
 						{/if}
 					{:else if book.status === 'archived'}
 						{#if editingArchivedAt}
 							<form class="date-edit-form" onsubmit={(e) => { e.preventDefault(); handleDateUpdate('archived_at', archivedAtValue); }}>
 								<input type="date" bind:value={archivedAtValue} />
-								<button type="submit" class="primary small">Save</button>
-								<button type="button" class="small" onclick={() => (editingArchivedAt = false)}>Cancel</button>
+								<button type="submit" class="primary small">{t('common.save')}</button>
+								<button type="button" class="small" onclick={() => (editingArchivedAt = false)}>{t('common.cancel')}</button>
 							</form>
 						{:else if book.archived_at}
 							<span class="date-note">
-								since <span class="mono">{new Date(book.archived_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
-								<button class="icon-btn" type="button" onclick={() => { archivedAtValue = toDateInputValue(book!.archived_at); editingArchivedAt = true; }} title="Edit date">✎</button>
+								{t('detail.since')} <span class="mono">{fmtDate(book.archived_at)}</span>
+								<button class="icon-btn" type="button" onclick={() => { archivedAtValue = toDateInputValue(book!.archived_at); editingArchivedAt = true; }} title={t('detail.editDate')} aria-label={t('detail.editDate')}>✎</button>
 							</span>
 						{/if}
 					{/if}
@@ -248,84 +252,84 @@
 					<div class="spacer"></div>
 
 					{#if book.status === 'available'}
-						<button class="small" onclick={() => handleStatusChange('archived')}>Archive</button>
-						<button class="primary small" onclick={() => (borrowing = true)}>Lend this book</button>
+						<button class="small" onclick={() => handleStatusChange('archived')}>{t('action.archive')}</button>
+						<button class="primary small" onclick={() => (borrowing = true)}>{t('detail.lendThis')}</button>
 					{:else if book.status === 'borrowed'}
-						<button class="small" onclick={() => handleStatusChange('available')}>Return</button>
+						<button class="small" onclick={() => handleStatusChange('available')}>{t('action.return')}</button>
 					{:else if book.status === 'archived'}
-						<button class="small" onclick={() => handleStatusChange('available')}>Restore</button>
+						<button class="small" onclick={() => handleStatusChange('available')}>{t('action.restore')}</button>
 					{/if}
 				</div>
 
 				<div class="info-grid">
 					<div class="info-item">
-						<span class="info-label">Author</span>
+						<span class="info-label">{t('detail.author')}</span>
 						<span class="info-value">{book.author}</span>
 					</div>
 					{#if book.isbn}
 						<div class="info-item">
-							<span class="info-label">ISBN</span>
+							<span class="info-label">{t('detail.isbn')}</span>
 							<span class="info-value">{book.isbn}</span>
 						</div>
 					{/if}
 					{#if book.translator}
 						<div class="info-item">
-							<span class="info-label">Translator</span>
+							<span class="info-label">{t('detail.translator')}</span>
 							<span class="info-value">{book.translator}</span>
 						</div>
 					{/if}
 					{#if book.original_title}
 						<div class="info-item">
-							<span class="info-label">Original title</span>
+							<span class="info-label">{t('detail.originalTitle')}</span>
 							<span class="info-value italic">{book.original_title}</span>
 						</div>
 					{/if}
 					{#if book.original_language}
 						<div class="info-item">
-							<span class="info-label">Original language</span>
-							<span class="info-value">{book.original_language}</span>
+							<span class="info-label">{t('detail.originalLanguage')}</span>
+							<span class="info-value">{langLabel(book.original_language)}</span>
 						</div>
 					{/if}
 					{#if book.publisher}
 						<div class="info-item">
-							<span class="info-label">Publisher</span>
+							<span class="info-label">{t('detail.publisher')}</span>
 							<span class="info-value">{book.publisher}</span>
 						</div>
 					{/if}
 					{#if book.language}
 						<div class="info-item">
-							<span class="info-label">Language</span>
-							<span class="info-value">{book.language}</span>
+							<span class="info-label">{t('detail.language')}</span>
+							<span class="info-value">{langLabel(book.language)}</span>
 						</div>
 					{/if}
 					{#if book.original_pub_date}
 						<div class="info-item">
-							<span class="info-label">First published</span>
+							<span class="info-label">{t('detail.firstPublished')}</span>
 							<span class="info-value mono">{book.original_pub_date}</span>
 						</div>
 					{/if}
 					{#if book.publishing_date}
 						<div class="info-item">
-							<span class="info-label">This edition</span>
+							<span class="info-label">{t('detail.thisEdition')}</span>
 							<span class="info-value mono">{book.publishing_date}</span>
 						</div>
 					{/if}
 					{#if book.edition_date}
 						<div class="info-item">
-							<span class="info-label">Edition date</span>
+							<span class="info-label">{t('detail.editionDate')}</span>
 							<span class="info-value mono">{book.edition_date}</span>
 						</div>
 					{/if}
 					<div class="info-item">
-						<span class="info-label">Added to library</span>
-						<span class="info-value mono">{new Date(book.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+						<span class="info-label">{t('detail.added')}</span>
+						<span class="info-value mono">{fmtDate(book.created_at)}</span>
 					</div>
 				</div>
 
 				<div class="lower-grid">
 					{#if tags.length}
 						<div class="lower-col">
-							<span class="eyebrow">Tags</span>
+							<span class="eyebrow">{t('detail.tags')}</span>
 							<div class="tags-list">
 								{#each tags as tag}
 									<a href="/books?tags={encodeURIComponent(tag)}" class="tag">{tag}</a>
@@ -335,7 +339,7 @@
 					{/if}
 					{#if book.notes}
 						<div class="lower-col wide">
-							<span class="eyebrow">Notes</span>
+							<span class="eyebrow">{t('detail.notes')}</span>
 							<p class="notes-text">{book.notes}</p>
 						</div>
 					{/if}
@@ -350,12 +354,12 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={deleteDialogEl} onclose={() => (confirmDeleteOpen = false)} onclick={(e) => { if (e.target === deleteDialogEl) confirmDeleteOpen = false; }}>
 	{#if book}
-		<h2>Delete <em>{book.title}</em>?</h2>
-		<p class="delete-copy">This removes the book, its cover and its lending history. It cannot be undone.</p>
+		<h2>{deleteHeading[0]}<em>{book.title}</em>{deleteHeading[1]}</h2>
+		<p class="delete-copy">{t('detail.deleteCopy')}</p>
 		<div class="rule"></div>
 		<div class="dialog-actions">
-			<button onclick={() => (confirmDeleteOpen = false)}>Cancel</button>
-			<button class="danger" onclick={handleDelete}>Delete book</button>
+			<button onclick={() => (confirmDeleteOpen = false)}>{t('common.cancel')}</button>
+			<button class="danger" onclick={handleDelete}>{t('detail.deleteConfirm')}</button>
 		</div>
 	{/if}
 </dialog>

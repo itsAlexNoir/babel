@@ -4,6 +4,7 @@
 	import type { BookCreate } from '$lib/types';
 	import BookForm from '$lib/components/BookForm.svelte';
 	import { toast } from '$lib/toast';
+	import { t } from '$lib/i18n/index.svelte';
 
 	let saving = $state(false);
 
@@ -11,21 +12,21 @@
 		saving = true;
 		try {
 			const book = await api.books.create(data);
-			toast('Book added successfully!', 'success');
+			toast(t('toast.added'), 'success');
 			goto(`/books/${book.id}`);
 		} catch (err) {
-			toast(`Failed to add book: ${errorMessage(err)}`, 'error');
+			toast(t('toast.addFailed', { reason: errorMessage(err) }), 'error');
 		}
 		saving = false;
 	}
 </script>
 
 <div class="page-header">
-	<h1>Add New Book</h1>
+	<h1>{t('new.title')}</h1>
 </div>
 
 <div class="form-container">
-	<BookForm submitLabel={saving ? 'Saving...' : 'Add Book'} onSubmit={handleSubmit} onCancel={() => history.back()} />
+	<BookForm submitLabel={saving ? t('common.saving') : t('new.submit')} onSubmit={handleSubmit} onCancel={() => history.back()} />
 </div>
 
 <style>

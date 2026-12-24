@@ -1,7 +1,9 @@
 <script lang="ts">
-	let { value = '', placeholder = 'Search titles, authors, ISBN…', onSearch }: {
+	import { t } from '$lib/i18n/index.svelte';
+
+	let { value = '', placeholder = undefined, onSearch }: {
 		value?: string;
-		placeholder?: string;
+		placeholder?: string | undefined;
 		onSearch: (query: string) => void;
 	} = $props();
 
@@ -23,9 +25,9 @@
 
 <div class="search-bar">
 	<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-	<input type="text" {placeholder} {value} oninput={handleInput} />
+	<input type="text" placeholder={placeholder ?? t('search.placeholder')} {value} oninput={handleInput} />
 	{#if value}
-		<button class="clear" onclick={clear} aria-label="Clear search">
+		<button class="clear" onclick={clear} aria-label={t('search.clear')}>
 			<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
 		</button>
 	{/if}

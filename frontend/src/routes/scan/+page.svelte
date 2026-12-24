@@ -5,6 +5,7 @@
 	import ImageUpload from '$lib/components/ImageUpload.svelte';
 	import BookForm from '$lib/components/BookForm.svelte';
 	import { toast } from '$lib/toast';
+	import { t, tn } from '$lib/i18n/index.svelte';
 
 	let files: File[] = $state([]);
 	let scanning = $state(false);
@@ -16,10 +17,10 @@
 		scanning = true;
 		try {
 			result = await api.ocr.extract(files);
-			toast('Text extracted! Review and edit the fields below.', 'info');
+			toast(t('toast.scanDone'), 'info');
 		} catch (e) {
 			const reason = e instanceof Error ? e.message : String(e);
-			toast(`Failed to extract text from images (${reason}).`, 'error');
+			toast(t('toast.scanFailed', { reason }), 'error');
 		}
 		scanning = false;
 	}
@@ -28,10 +29,10 @@
 		saving = true;
 		try {
 			const book = await api.books.create(data);
-			toast('Book added from scan!', 'success');
+			toast(t('toast.scanSaved'), 'success');
 			goto(`/books/${book.id}`);
 		} catch (err) {
-			toast(`Failed to save book: ${errorMessage(err)}`, 'error');
+			toast(t('toast.saveFailed', { reason: errorMessage(err) }), 'error');
 		}
 		saving = false;
 	}
@@ -43,16 +44,13 @@
 </script>
 
 <div class="page-header">
-	<h1>Scan Book</h1>
+	<h1>{t('scan.title')}</h1>
 </div>
 
-<p class="description">
-	Upload one or more photos of a book (cover, title page, copyright page) and the app will
-	extract the book information using OCR. Review and correct the results before saving.
-</p>
+<p class="description">{t('scan.description')}</p>
 
 <div class="tip">
-	💡 <strong>Tips for better results:</strong> Use well-lit, flat photos. Title pages and copyright pages contain the most useful data.
+	💡 <strong>{t('scan.tipLabel')}</strong> {t('scan.tip')}
 </div>
 
 {#if !result}
@@ -60,7 +58,7 @@
 		<ImageUpload bind:files />
 		{#if files.length > 0}
 			<button class="primary scan-btn" onclick={handleScan} disabled={scanning}>
-				{scanning ? 'Scanning...' : `Scan ${files.length} image${files.length > 1 ? 's' : ''}`}
+				{scanning ? t('scan.scanning') : tn('scan.button', files.length)}
 			</button>
 		{/if}
 	</div>
@@ -68,12 +66,12 @@
 	<div class="result-section">
 		{#if result.raw_text}
 			<details class="raw-text">
-				<summary>View raw OCR text</summary>
+				<summary>{t('scan.rawText')}</summary>
 				<pre>{result.raw_text}</pre>
 			</details>
 		{/if}
 
-		<h2>Review & Save</h2>
+		<h2>{t('scan.review')}</h2>
 		<div class="form-container">
 			<BookForm
 				initial={{
@@ -87,7 +85,7 @@
 					publishing_date: result.publishing_date ?? undefined,
 					language: result.language ?? undefined,
 				}}
-				submitLabel={saving ? 'Saving...' : 'Save Book'}
+				submitLabel={saving ? t('common.saving') : t('scan.saveBook')}
 				onSubmit={handleSave}
 				onCancel={reset}
 			/>

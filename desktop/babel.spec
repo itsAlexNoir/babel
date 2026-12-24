@@ -39,6 +39,9 @@ app = BUNDLE(
     version=VERSION,
     info_plist={
         "CFBundleDisplayName": "Babel",
+        # Lets macOS show system dialogs (file pickers, menus) in Spanish too.
+        "CFBundleLocalizations": ["en", "es"],
+        "CFBundleDevelopmentRegion": "en",
         "CFBundleShortVersionString": VERSION,
         "LSApplicationCategoryType": "public.app-category.productivity",
         "NSHighResolutionCapable": True,

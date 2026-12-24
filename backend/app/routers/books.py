@@ -1,12 +1,13 @@
 import shutil
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, Query, UploadFile
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from ..database import UPLOAD_DIR, get_db
 from ..isbn import isbn_search_term
+from ..errors import api_error
 from ..models import Book, BookStatus
 from ..schemas import BookCreate, BookResponse, BookStats, BookUpdate, BorrowRequest, CountItem, LibraryStats, StatusUpdate
 from ..services.cover_service import fetch_cover_from_openlibrary
@@ -105,7 +106,7 @@ def list_books(
 def get_book(book_id: int, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
     return book
 
 
@@ -122,7 +123,7 @@ def create_book(data: BookCreate, db: Session = Depends(get_db)):
 def update_book(book_id: int, data: BookUpdate, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(book, field, value)
     db.commit()
@@ -134,7 +135,7 @@ def update_book(book_id: int, data: BookUpdate, db: Session = Depends(get_db)):
 def delete_book(book_id: int, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
     # Remove cover file if it exists
     if book.cover_image_path:
         cover_path = UPLOAD_DIR / book.cover_image_path
@@ -148,7 +149,7 @@ def delete_book(book_id: int, db: Session = Depends(get_db)):
 def update_status(book_id: int, data: StatusUpdate, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
     book.status = data.status
     if data.status != BookStatus.borrowed:
         book.borrower_name = None
@@ -166,7 +167,7 @@ def update_status(book_id: int, data: StatusUpdate, db: Session = Depends(get_db
 def borrow_book(book_id: int, data: BorrowRequest, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
     book.status = BookStatus.borrowed
     book.borrower_name = data.borrower_name
     book.borrowed_at = datetime.now(timezone.utc)
@@ -179,10 +180,10 @@ def borrow_book(book_id: int, data: BorrowRequest, db: Session = Depends(get_db)
 async def upload_cover(book_id: int, file: UploadFile, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
 
     if file.content_type not in ("image/jpeg", "image/png", "image/webp"):
-        raise HTTPException(status_code=400, detail="Only JPEG, PNG, and WebP images are accepted")
+        raise api_error(400, "image_type_unsupported")
 
     ext = file.filename.rsplit(".", 1)[-1] if file.filename and "." in file.filename else "jpg"
     filename = f"{book_id}.{ext}"
@@ -201,11 +202,11 @@ async def upload_cover(book_id: int, file: UploadFile, db: Session = Depends(get
 async def fetch_cover(book_id: int, db: Session = Depends(get_db)):
     book = db.get(Book, book_id)
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise api_error(404, "book_not_found")
 
     cover_path = await fetch_cover_from_openlibrary(book.title, book.author, book_id, COVERS_DIR, isbn=book.isbn)
     if not cover_path:
-        raise HTTPException(status_code=404, detail="Cover not found on Open Library")
+        raise api_error(404, "cover_not_found")
 
     book.cover_image_path = f"covers/{cover_path.name}"
     db.commit()

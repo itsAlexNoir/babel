@@ -8,6 +8,7 @@
 	import BorrowDialog from '$lib/components/BorrowDialog.svelte';
 	import SearchBar from '$lib/components/SearchBar.svelte';
 	import { toast } from '$lib/toast';
+	import { t, fmtNumber, langKey, langLabel } from '$lib/i18n/index.svelte';
 
 	const sp = page.url.searchParams;
 
@@ -20,7 +21,8 @@
 	let status = $state<'all' | BookStatus>((sp.get('status') as BookStatus) ?? 'all');
 	let activeTags = $state<string[]>((sp.get('tags') ?? '').split(',').filter(Boolean));
 	let publisher = $state(sp.get('publisher') ?? '');
-	let language = $state(sp.get('language') ?? '');
+	// Holds langKey() of the language, so "Spanish" and "Español" are one filter.
+	let language = $state(langKey(sp.get('language') ?? ''));
 	let showTagPicker = $state(false);
 
 	let viewMode = $state<'grid' | 'list'>(sp.get('view') === 'list' ? 'list' : 'grid');
@@ -72,7 +74,9 @@
 		activeTags.length ? statusFiltered.filter((b) => activeTags.every((t) => bookTagsOf(b).includes(t))) : statusFiltered
 	);
 	const pubFiltered = $derived(publisher ? tagFiltered.filter((b) => b.publisher === publisher) : tagFiltered);
-	const finalBooks = $derived(language ? pubFiltered.filter((b) => b.language === language) : pubFiltered);
+	const finalBooks = $derived(
+		language ? pubFiltered.filter((b) => !!b.language && langKey(b.language) === language) : pubFiltered
+	);
 
 	const tagCounts = $derived.by(() => {
 		const m = new Map<string, number>();
@@ -85,7 +89,9 @@
 		[...new Set(books.map((b) => b.publisher).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b))
 	);
 	const languageOptions = $derived.by(() =>
-		[...new Set(books.map((b) => b.language).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b))
+		[...new Set(books.map((b) => b.language).filter((x): x is string => !!x).map(langKey))]
+			.map((key) => ({ key, label: langLabel(key) }))
+			.sort((a, b) => a.label.localeCompare(b.label))
 	);
 
 	const filtersActive = $derived(
@@ -129,10 +135,10 @@
 			api.books
 				.updateStatus(book.id, 'available')
 				.then(() => {
-					toast(`"${book.title}" ${action === 'return' ? 'returned' : 'restored'}.`, 'success');
+					toast(t(action === 'return' ? 'toast.returned' : 'toast.restored', { title: book.title }), 'success');
 					load();
 				})
-				.catch(() => toast(`Failed to ${action} book.`, 'error'));
+				.catch(() => toast(t(action === 'return' ? 'toast.returnFailed' : 'toast.restoreFailed'), 'error'));
 		}
 	}
 
@@ -140,37 +146,37 @@
 		if (!borrowingBook) return;
 		try {
 			await api.books.borrow(borrowingBook.id, borrowerName);
-			toast(`"${borrowingBook.title}" lent to ${borrowerName}.`, 'success');
+			toast(t('toast.lentTo', { title: borrowingBook.title, name: borrowerName }), 'success');
 			borrowingBook = null;
 			load();
 		} catch {
-			toast('Failed to mark as borrowed.', 'error');
+			toast(t('toast.borrowFailed'), 'error');
 		}
 	}
 </script>
 
 <svelte:head>
-	<title>Catalogue — Babel</title>
+	<title>{t('books.pageTitle')}</title>
 </svelte:head>
 
 <div class="page-head">
 	<div>
-		<h1>Catalogue</h1>
-		<p class="sub">Every volume in the collection, on the shelf or out on loan.</p>
+		<h1>{t('books.title')}</h1>
+		<p class="sub">{t('books.sub')}</p>
 	</div>
 	{#if stats}
 		<div class="stat-row">
 			<button class="stat-btn" class:on={status === 'all'} onclick={() => setStatus('all')}>
-				<span class="num">{stats.total}</span><span class="lbl">Volumes</span>
+				<span class="num">{fmtNumber(stats.total)}</span><span class="lbl">{t('books.volumes')}</span>
 			</button>
 			<button class="stat-btn" class:on={status === 'available'} onclick={() => setStatus('available')}>
-				<span class="num">{stats.available}</span><span class="lbl">On shelf</span>
+				<span class="num">{fmtNumber(stats.available)}</span><span class="lbl">{t('status.onShelf')}</span>
 			</button>
 			<button class="stat-btn" class:on={status === 'borrowed'} onclick={() => setStatus('borrowed')}>
-				<span class="num">{stats.borrowed}</span><span class="lbl">On loan</span>
+				<span class="num">{fmtNumber(stats.borrowed)}</span><span class="lbl">{t('status.onLoan')}</span>
 			</button>
 			<button class="stat-btn" class:on={status === 'archived'} onclick={() => setStatus('archived')}>
-				<span class="num">{stats.archived}</span><span class="lbl">Archived</span>
+				<span class="num">{fmtNumber(stats.archived)}</span><span class="lbl">{t('status.archived')}</span>
 			</button>
 		</div>
 	{/if}
@@ -179,19 +185,19 @@
 <div class="toolbar">
 	<div class="search-wrap"><SearchBar value={search} onSearch={handleSearch} /></div>
 	<div class="view-toggle">
-		<button class="icon-btn" class:on={viewMode === 'list'} onclick={() => (viewMode = 'list')} title="List view">
+		<button class="icon-btn" class:on={viewMode === 'list'} onclick={() => (viewMode = 'list')} title={t('books.listView')} aria-label={t('books.listView')}>
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
 		</button>
-		<button class="icon-btn" class:on={viewMode === 'grid'} onclick={() => (viewMode = 'grid')} title="Grid view">
+		<button class="icon-btn" class:on={viewMode === 'grid'} onclick={() => (viewMode = 'grid')} title={t('books.gridView')} aria-label={t('books.gridView')}>
 			<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 		</button>
 	</div>
-	<a href="/scan"><button>Scan</button></a>
-	<a href="/books/new"><button class="primary">Add book</button></a>
+	<a href="/scan"><button>{t('books.scan')}</button></a>
+	<a href="/books/new"><button class="primary">{t('books.add')}</button></a>
 </div>
 
 <div class="filter-row">
-	<span class="eyebrow">Filter</span>
+	<span class="eyebrow">{t('filter.label')}</span>
 	{#each activeTags as tag}
 		<button class="tag on" onclick={() => toggleTag(tag)}>
 			{tag}
@@ -199,11 +205,11 @@
 		</button>
 	{/each}
 	<div class="tag-picker">
-		<button class="tag" class:on={showTagPicker} onclick={() => (showTagPicker = !showTagPicker)}>+ Tags</button>
+		<button class="tag" class:on={showTagPicker} onclick={() => (showTagPicker = !showTagPicker)}>{t('filter.tags')}</button>
 		{#if showTagPicker}
 			<div class="tag-panel">
 				{#if pickableTags.length === 0}
-					<span class="empty-hint">No more tags in the current results.</span>
+					<span class="empty-hint">{t('filter.noMoreTags')}</span>
 				{/if}
 				{#each pickableTags as [tag, count]}
 					<button class="tag" onclick={() => toggleTag(tag)}>{tag}<span class="mono tag-count">{count}</span></button>
@@ -212,17 +218,17 @@
 		{/if}
 	</div>
 	<select class="tag select-tag" class:on={!!publisher} bind:value={publisher} onchange={() => (pageNum = 1)}>
-		<option value="">All publishers</option>
+		<option value="">{t('filter.allPublishers')}</option>
 		{#each publisherOptions as p}<option value={p}>{p}</option>{/each}
 	</select>
 	<select class="tag select-tag" class:on={!!language} bind:value={language} onchange={() => (pageNum = 1)}>
-		<option value="">All languages</option>
-		{#each languageOptions as l}<option value={l}>{l}</option>{/each}
+		<option value="">{t('filter.allLanguages')}</option>
+		{#each languageOptions as l}<option value={l.key}>{l.label}</option>{/each}
 	</select>
 	<div class="spacer"></div>
-	<span class="count">Showing <span class="mono">{finalBooks.length}</span> of <span class="mono">{books.length}</span></span>
+	<span class="count">{t('filter.showing')} <span class="mono">{finalBooks.length}</span> {t('list.of')} <span class="mono">{books.length}</span></span>
 	{#if filtersActive}
-		<button class="link-btn" onclick={clearAll}>Clear</button>
+		<button class="link-btn" onclick={clearAll}>{t('filter.clear')}</button>
 	{/if}
 </div>
 
@@ -248,11 +254,13 @@
 		bind:sortKey
 		bind:sortDir
 		bind:page={pageNum}
-		emptyTitle={libraryEmpty ? 'No books yet' : `No matches${search ? ` for “${search}”` : ''}`}
-		emptyBody={libraryEmpty
-			? 'Add your first book, or import a CSV export from your old catalogue.'
-			: 'Nothing matches this search with the current filters.'}
-		emptyActionLabel={libraryEmpty ? 'Add book' : filtersActive ? 'Clear filters' : undefined}
+		emptyTitle={libraryEmpty
+			? t('empty.noBooks')
+			: search
+				? t('empty.noMatchesFor', { query: search })
+				: t('empty.noMatches')}
+		emptyBody={libraryEmpty ? t('empty.noBooksBody') : t('empty.noMatchesBody')}
+		emptyActionLabel={libraryEmpty ? t('books.add') : filtersActive ? t('filter.clearFilters') : undefined}
 		onEmptyAction={libraryEmpty ? () => goto('/books/new') : clearAll}
 	/>
 {/if}

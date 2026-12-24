@@ -1,10 +1,11 @@
 <script lang="ts">
 	import type { BookCreate, BookStatus } from '$lib/types';
 	import TagInput from './TagInput.svelte';
+	import { t } from '$lib/i18n/index.svelte';
 
-	let { initial = {}, submitLabel = 'Save', onSubmit, onCancel }: {
+	let { initial = {}, submitLabel = undefined, onSubmit, onCancel }: {
 		initial?: Partial<BookCreate>;
-		submitLabel?: string;
+		submitLabel?: string | undefined;
 		onSubmit: (data: BookCreate) => void;
 		onCancel?: () => void;
 	} = $props();
@@ -48,95 +49,95 @@
 <form onsubmit={handleSubmit} class="book-form">
 	<div class="form-row">
 		<div class="field">
-			<label for="title">Title *</label>
+			<label for="title">{t('form.title')}</label>
 			<input id="title" type="text" bind:value={title} required />
 		</div>
 		<div class="field">
-			<label for="original_title">Original Title</label>
+			<label for="original_title">{t('form.originalTitle')}</label>
 			<input id="original_title" type="text" bind:value={original_title} />
 		</div>
 	</div>
 
 	<div class="form-row">
 		<div class="field">
-			<label for="author">Author *</label>
+			<label for="author">{t('form.author')}</label>
 			<input id="author" type="text" bind:value={author} required />
 		</div>
 		<div class="field">
-			<label for="publisher">Publisher</label>
+			<label for="publisher">{t('form.publisher')}</label>
 			<input id="publisher" type="text" bind:value={publisher} />
 		</div>
 	</div>
 
 	<div class="form-row">
 		<div class="field">
-			<label for="isbn">ISBN</label>
+			<label for="isbn">{t('form.isbn')}</label>
 			<input
 				id="isbn"
 				type="text"
 				inputmode="numeric"
 				autocomplete="off"
 				bind:value={isbn}
-				placeholder="e.g. 978-84-204-1214-6"
+				placeholder={t('form.isbnPlaceholder')}
 			/>
 		</div>
 	</div>
 
 	<div class="form-row triple">
 		<div class="field">
-			<label for="original_pub_date">Original Publication</label>
-			<input id="original_pub_date" type="text" bind:value={original_pub_date} placeholder="e.g. 1605" />
+			<label for="original_pub_date">{t('form.originalPub')}</label>
+			<input id="original_pub_date" type="text" bind:value={original_pub_date} placeholder={t('form.originalPubPlaceholder')} />
 		</div>
 		<div class="field">
-			<label for="publishing_date">Publishing Date</label>
-			<input id="publishing_date" type="text" bind:value={publishing_date} placeholder="e.g. 2020" />
+			<label for="publishing_date">{t('form.publishingDate')}</label>
+			<input id="publishing_date" type="text" bind:value={publishing_date} placeholder={t('form.publishingDatePlaceholder')} />
 		</div>
 		<div class="field">
-			<label for="edition_date">Edition Date</label>
-			<input id="edition_date" type="text" bind:value={edition_date} placeholder="e.g. 2023-05" />
+			<label for="edition_date">{t('form.editionDate')}</label>
+			<input id="edition_date" type="text" bind:value={edition_date} placeholder={t('form.editionDatePlaceholder')} />
 		</div>
 	</div>
 
 	<div class="form-row triple">
 		<div class="field">
-			<label for="language">Language</label>
-			<input id="language" type="text" bind:value={language} placeholder="e.g. Spanish" />
+			<label for="language">{t('form.language')}</label>
+			<input id="language" type="text" bind:value={language} placeholder={t('form.languagePlaceholder')} />
 		</div>
 		<div class="field">
-			<label for="original_language">Original Language</label>
-			<input id="original_language" type="text" bind:value={original_language} placeholder="e.g. English" />
+			<label for="original_language">{t('form.originalLanguage')}</label>
+			<input id="original_language" type="text" bind:value={original_language} placeholder={t('form.originalLanguagePlaceholder')} />
 		</div>
 		<div class="field">
-			<label for="status">Status</label>
+			<label for="status">{t('form.status')}</label>
 			<select id="status" bind:value={status}>
-				<option value="available">Available</option>
-				<option value="borrowed">Borrowed</option>
-				<option value="archived">Archived</option>
+				<option value="available">{t('status.available')}</option>
+				<option value="borrowed">{t('status.borrowed')}</option>
+				<option value="archived">{t('status.archived')}</option>
 			</select>
 		</div>
 	</div>
 
 	<div class="form-row">
 		<div class="field">
-			<label for="translator">Translator</label>
+			<label for="translator">{t('form.translator')}</label>
 			<input id="translator" type="text" bind:value={translator} />
 		</div>
 		<div class="field">
-			<label for="tags">Tags</label>
-			<TagInput id="tags" bind:value={tags} placeholder="e.g. Philosophy, Fiction…" />
+			<label for="tags">{t('form.tags')}</label>
+			<TagInput id="tags" bind:value={tags} placeholder={t('form.tagsPlaceholder')} />
 		</div>
 	</div>
 
 	<div class="field">
-		<label for="notes">Notes</label>
-		<textarea id="notes" bind:value={notes} placeholder="Optional notes about this book..."></textarea>
+		<label for="notes">{t('form.notes')}</label>
+		<textarea id="notes" bind:value={notes} placeholder={t('form.notesPlaceholder')}></textarea>
 	</div>
 
 	<div class="form-actions">
 		{#if onCancel}
-			<button type="button" onclick={onCancel}>Cancel</button>
+			<button type="button" onclick={onCancel}>{t('common.cancel')}</button>
 		{/if}
-		<button type="submit" class="primary">{submitLabel}</button>
+		<button type="submit" class="primary">{submitLabel ?? t('form.save')}</button>
 	</div>
 </form>
 

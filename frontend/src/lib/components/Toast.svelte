@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { toasts, dismissToast } from '$lib/toast';
+	import { t } from '$lib/i18n/index.svelte';
 </script>
 
 {#if $toasts.length > 0}
 	<div class="toast-container">
-		{#each $toasts as t (t.id)}
-			<div class="toast {t.type}">
-				<span>{t.message}</span>
-				<button class="dismiss" onclick={() => dismissToast(t.id)} aria-label="Dismiss">
+		{#each $toasts as msg (msg.id)}
+			<div class="toast {msg.type}">
+				<span>{msg.message}</span>
+				<button class="dismiss" onclick={() => dismissToast(msg.id)} aria-label={t('common.dismiss')}>
 					<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
 				</button>
 			</div>

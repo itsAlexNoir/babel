@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Book } from '$lib/types';
 	import { coverTint } from '$lib/coverPalette';
+	import { t } from '$lib/i18n/index.svelte';
 
 	let { book, size = 'm' }: {
 		book: Book;
@@ -13,7 +14,7 @@
 
 {#if coverUrl}
 	<div class="cover img">
-		<img src={coverUrl} alt="{book.title} cover" />
+		<img src={coverUrl} alt={t('cover.alt', { title: book.title })} />
 	</div>
 {:else if size === 's'}
 	<!-- Too narrow to set type legibly — a plain tinted swatch with a mark, matching the row thumb. -->

@@ -452,6 +452,7 @@
     <a href="#install">Install</a>
     <a href="#quickstart">Quickstart</a>
     <a href="#tutorial">Tutorial</a>
+    <a href="index.es.html" hreflang="es">Español</a>
     <a href="https://github.com/adelacalle/babel" class="gh-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
       GitHub
@@ -487,6 +488,7 @@
     <a class="nav-link" href="#tut-borrow">5 · Borrow &amp; return</a>
     <a class="nav-link" href="#tut-archive">6 · Archiving</a>
     <a class="nav-link" href="#tut-import">7 · Import CSV</a>
+    <a class="nav-link" href="#tut-language">8 · Language</a>
   </div>
   <div class="nav-group">
     <div class="nav-label">Reference</div>
@@ -560,6 +562,11 @@
         <div class="feature-icon">🌓</div>
         <h4>Dark Mode</h4>
         <p>Follows your OS color scheme by default, with a manual toggle in the top navigation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h4>Bilingual</h4>
+        <p>The whole interface in English and Spanish, with an EN · ES switch in the header.</p>
       </div>
     </div>
   </section>
@@ -869,6 +876,18 @@ uv run python import_csv.py /path/to/catalogue.csv --dry-run</code></pre>
 docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv --dry-run
 docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code></pre>
     </div>
+
+    <span class="section-anchor" id="tut-language"></span>
+    <h3>8 · Changing language</h3>
+    <p>
+      Click <strong>EN</strong> or <strong>ES</strong> in the header. The change is immediate and is remembered in that browser.
+      The first time, Babel uses your browser or system language.
+    </p>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li>Dates and numbers follow the chosen language.</li>
+      <li>Book language names (<code>Spanish</code>, <code>Inglés</code>…) are shown in the interface language; the stored value does not change.</li>
+      <li>Field names in CSV/JSON exports stay in English so that they can be imported again.</li>
+    </ul>
   </section>
 
   <!-- ── CSV format ─────────────────────────────────────────────── -->
@@ -913,6 +932,7 @@ docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code
 │   │   ├── database.py      <span class="c"># SQLAlchemy setup</span>
 │   │   ├── models.py        <span class="c"># Book ORM model</span>
 │   │   ├── schemas.py       <span class="c"># Pydantic request/response schemas</span>
+│   │   ├── errors.py        <span class="c"># API errors as codes</span>
 │   │   ├── routers/         <span class="c"># API endpoints (books, borrowed, archived, ocr)</span>
 │   │   └── services/        <span class="c"># OCR + cover fetch services</span>
 │   ├── import_csv.py        <span class="c"># Bulk import script</span>
@@ -923,10 +943,12 @@ docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code
 │       │                    <span class="c"># /borrowed, /archived redirect into it</span>
 │       └── lib/
 │           ├── components/  <span class="c"># BookCard, BookList, BookCover, TagInput, ...</span>
+│           ├── i18n/        <span class="c"># Translations (en.ts, es.ts) and t()</span>
 │           ├── coverPalette.ts <span class="c"># Generated-cover tint palette</span>
 │           └── api.ts, types.ts
 ├── docs/
-│   ├── index.html           <span class="c"># This page</span>
+│   ├── index.html           <span class="c"># This page (English)</span>
+│   ├── index.es.html        <span class="c"># This page in Spanish</span>
 │   └── design-system.md     <span class="c"># Frontend design tokens &amp; dark-theme notes</span>
 ├── data_library/            <span class="c"># Persisted data (git-ignored)</span>
 │   ├── db/                  <span class="c"># SQLite database file</span>

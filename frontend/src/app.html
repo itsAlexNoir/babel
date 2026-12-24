@@ -14,6 +14,15 @@
 				var t = localStorage.getItem('babel-theme');
 				if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
 			} catch (e) {}
+			// Same for the language: a saved choice wins, then the browser's.
+			try {
+				var l = localStorage.getItem('babel-locale');
+				if (l !== 'en' && l !== 'es') {
+					var n = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+					l = n.toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+				}
+				document.documentElement.lang = l;
+			} catch (e) {}
 		</script>
 		%sveltekit.head%
 	</head>

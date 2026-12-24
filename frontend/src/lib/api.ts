@@ -1,14 +1,35 @@
 import type { Book, BookCreate, BookStats, BookStatus, BookUpdate, ImportResult, LibraryStats, OCRResult } from './types';
 
+import { en } from './i18n/en';
+import { t, type MessageKey } from './i18n/index.svelte';
+
 const BASE = '';
 
-/** Pull a readable message out of a FastAPI error body (e.g. an invalid ISBN). */
+/** Translate an API error code (see backend/app/errors.py); unknown codes are shown as sent. */
+function fromCode(code: string, params: Record<string, string> = {}): string {
+	const key = `error.${code}`;
+	return key in en ? t(key as MessageKey, params) : code;
+}
+
+/** Plain-string details: "code" or "code|value" (validators), else free text. */
+function fromString(text: string): string {
+	const m = /^([a-z][a-z_]*)(?:\|(.*))?$/s.exec(text);
+	return m ? fromCode(m[1], { value: m[2] ?? '' }) : text;
+}
+
+/** Pull a readable, translated message out of a FastAPI error body. */
 function errorDetail(body: string): string {
 	try {
 		const { detail } = JSON.parse(body);
-		if (typeof detail === 'string') return detail;
+		if (typeof detail === 'string') return fromString(detail);
+		if (detail && typeof detail === 'object' && !Array.isArray(detail) && typeof detail.code === 'string') {
+			const { code, ...params } = detail;
+			return fromCode(code, params);
+		}
 		if (Array.isArray(detail)) {
-			return detail.map((d) => String(d.msg ?? '').replace(/^Value error, /, '')).join('; ');
+			return detail
+				.map((d) => fromString(String(d.msg ?? '').replace(/^Value error, /, '')))
+				.join('; ');
 		}
 	} catch {
 		/* not JSON */
@@ -74,7 +95,7 @@ export const api = {
 				method: 'POST',
 				body: form
 			});
-			if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+			if (!res.ok) throw new Error(`${res.status}: ${errorDetail(await res.text())}`);
 			return res.json();
 		},
 		fetchCover(id: number): Promise<Book> {
@@ -95,7 +116,7 @@ export const api = {
 				method: 'POST',
 				body: form
 			});
-			if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+			if (!res.ok) throw new Error(`${res.status}: ${errorDetail(await res.text())}`);
 			return res.json();
 		}
 	},
@@ -107,7 +128,7 @@ export const api = {
 				method: 'POST',
 				body: form
 			});
-			if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+			if (!res.ok) throw new Error(`${res.status}: ${errorDetail(await res.text())}`);
 			return res.json();
 		},
 		exportUrl(format: string = 'json'): string {
