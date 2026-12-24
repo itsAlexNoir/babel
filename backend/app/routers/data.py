@@ -5,12 +5,13 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..database import DB_PATH, get_db
 from ..isbn import is_valid_isbn, normalize_isbn
+from ..errors import api_error
 from ..models import Book, BookStatus
 
 router = APIRouter(prefix="/api/data", tags=["data"])
@@ -104,7 +105,7 @@ def _book_exists_in_db(
 @router.post("/import-csv")
 async def import_csv_endpoint(file: UploadFile, db: Session = Depends(get_db)):
     if not file.filename or not file.filename.endswith(".csv"):
-        raise HTTPException(status_code=400, detail="Only CSV files are accepted")
+        raise api_error(400, "csv_only")
 
     content = await file.read()
     text = content.decode("utf-8-sig")
@@ -203,9 +204,8 @@ def export_database(
     db: Session = Depends(get_db),
 ):
     if format not in SUPPORTED_FORMATS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported format '{format}'. Choose from: {', '.join(SUPPORTED_FORMATS)}",
+        raise api_error(
+            400, "unsupported_format", format=format, choices=", ".join(SUPPORTED_FORMATS)
         )
 
     books = db.query(Book).order_by(Book.id).all()
@@ -241,7 +241,7 @@ def export_database(
 @router.get("/backup")
 def backup_database():
     if not DB_PATH.exists():
-        raise HTTPException(status_code=404, detail="Database file not found")
+        raise api_error(404, "database_not_found")
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"babel_{timestamp}.db"

@@ -27,7 +27,7 @@ def clean_isbn(value: str | None) -> str | None:
         return None
     isbn = normalize_isbn(value)
     if not is_valid_isbn(isbn):
-        raise ValueError(f"'{value}' is not a valid ISBN-10 or ISBN-13")
+        raise ValueError(f"invalid_isbn|{value}")
     return isbn
 
 
