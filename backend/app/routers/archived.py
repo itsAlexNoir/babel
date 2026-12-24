@@ -15,7 +15,7 @@ def list_archived(
     search: str | None = Query(None, description="Search by title, author or ISBN"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(Book).filter(Book.status == BookStatus.archived)
+    query = db.query(Book).filter(Book.status == BookStatus.archived, Book.deleted_at.is_(None))
     if search:
         term = f"%{search}%"
         conditions = [Book.title.ilike(term), Book.author.ilike(term)]

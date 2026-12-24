@@ -78,7 +78,7 @@ def _book_exists_in_db(
     edition_date: str | None,
     language: str | None,
 ) -> bool:
-    q = db.query(Book).filter(Book.title.ilike(title))
+    q = db.query(Book).filter(Book.title.ilike(title), Book.deleted_at.is_(None))
     if author:
         q = q.filter(Book.author.ilike(author))
     else:
@@ -145,7 +145,7 @@ async def import_csv_endpoint(file: UploadFile, db: Session = Depends(get_db)):
             language.lower() if language else None,
         )
         if key in seen_this_run or (
-            db.query(Book).filter(Book.isbn == isbn).first() is not None
+            db.query(Book).filter(Book.isbn == isbn, Book.deleted_at.is_(None)).first() is not None
             if isbn
             else _book_exists_in_db(
                 db, title, author, publisher, publishing_date, edition_date, language
@@ -208,7 +208,7 @@ def export_database(
             400, "unsupported_format", format=format, choices=", ".join(SUPPORTED_FORMATS)
         )
 
-    books = db.query(Book).order_by(Book.id).all()
+    books = db.query(Book).filter(Book.deleted_at.is_(None)).order_by(Book.id).all()
     rows = [_book_to_dict(b) for b in books]
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 

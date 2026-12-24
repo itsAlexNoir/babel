@@ -1,10 +1,14 @@
-# Babel — Gestor de catálogo de biblioteca
+<p align="center">
+  <img src="desktop/icon/babel.svg" alt="Logotipo de Babel" width="160">
+</p>
+
+<h1 align="center">Babel — Gestor de catálogo de biblioteca</h1>
 
 [English](README.md) · **Español**
 
-Una aplicación local para gestionar el catálogo de tu biblioteca. Registra libros, márcalos como prestados o archivados, sube portadas y extrae los datos de un libro a partir de fotos con OCR. La interfaz está en **español e inglés**.
+Una aplicación local para gestionar el catálogo de tu biblioteca. Registra libros, márcalos como prestados o archivados, sube portadas y extrae los datos de un libro a partir de fotos con OCR. Funciona como app de Docker, como **app de macOS** y como **app independiente para Android**, y la interfaz está en **español e inglés**.
 
-**Tecnología:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (aplicación de macOS)
+**Tecnología:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (aplicación de macOS) · Capacitor (app de Android)
 
 > **Nota sobre la plataforma:** esta guía es para macOS con Apple Silicon (M4/M3/M2/M1). Las imágenes de Docker se construyen de forma nativa para `linux/arm64`.
 
@@ -243,6 +247,42 @@ Solo puede haber un Babel abierto a la vez; un segundo muestra un aviso y se cie
 
 ---
 
+## App para Android
+
+Babel también funciona en Android como **app independiente**: el catálogo, el escaneo con OCR y las búsquedas en Open Library funcionan en el móvil sin servidor ni internet (solo la búsqueda de portadas y metadatos necesita conexión). Se instala desde un archivo (un APK), no desde Play Store. El móvil y el Mac mantienen catálogos **separados** y los unes con un botón, por cable USB. Nada pasa por la nube.
+
+### Compilar e instalar
+
+```bash
+# una sola vez: JDK 21 y el SDK de Android (Android Studio instala el SDK)
+brew install --cask temurin@21
+
+mobile/build-apk.sh --install     # compila un APK firmado y lo instala en el móvil conectado
+mobile/build-apk.sh               # solo compilar: mobile/dist/Babel.apk
+mobile/build-apk.sh --debug       # compilación de depuración, para pruebas
+mobile/install-on-phone.sh        # volver a instalar mobile/dist/Babel.apk
+```
+
+La primera compilación de release crea tu clave de firma en `~/.babel-signing/` y guarda su contraseña en el Llavero de macOS (elemento `babel-android-keystore`). **Haz copia de ambos.** Una actualización solo se instala sobre la app anterior si está firmada con la misma clave; si no, hay que desinstalar antes, y eso borra el catálogo del móvil (sincroniza antes).
+
+El móvil necesita la **depuración por USB**: Ajustes → Acerca del teléfono → toca *Número de compilación* 7 veces; luego Ajustes → Opciones de desarrollador → *Depuración por USB*. Conecta el cable y pulsa *Permitir* en el móvil. En los Samsung, además: desactiva *Auto Blocker* si rechaza la instalación y elige *Instalar de todos modos* si Play Protect lo pregunta.
+
+### Sincronizar con el móvil
+
+1. Conecta el móvil con el cable y desbloquéalo.
+2. En la app de escritorio, abre **Datos → Sincronizar con el móvil** y pulsa el botón.
+
+El Mac abre la app en el móvil y los dos catálogos se fusionan libro a libro: gana la edición más reciente de cada libro, los borrados cuentan como ediciones y las portadas se copian en ambos sentidos. La primera vez, los libros que existen en ambos lados (mismo ISBN, o mismo título y autor) se emparejan en lugar de duplicarse. Antes de cada sincronización el Mac copia su base de datos a `backups/`, junto a la carpeta de datos (se guardan las últimas 10). La transferencia solo va por el cable, mediante `adb reverse`, y está protegida con un token de un solo uso.
+
+Si hay más de un dispositivo conectado, define `BABEL_ADB_SERIAL` con el número de serie del móvil (`adb devices`).
+
+### Notas de desarrollo
+
+- La compilación para Android usa la misma app web que la de escritorio. `BABEL_TARGET=android` cambia el cliente HTTP por una copia en TypeScript del backend (`frontend/src/lib/backend/local/`) sobre SQLite, y compila en `frontend/build-android/`.
+- El analizador del OCR existe dos veces (Python y TypeScript). `cd backend && uv run python tools/gen_ocr_fixtures.py` regenera los casos de prueba compartidos y `npm test` (en `frontend/`) comprueba que el analizador de TypeScript responde igual que el de Python. Ejecútalo tras cambiar cualquiera de los dos.
+- Pruebas del backend: `cd backend && uv run --group dev pytest`.
+- Icono de la app: `mobile/make-android-icons.sh` lo genera desde `desktop/icon/babel.svg` (requiere `brew install librsvg`).
+
 ## Dónde se guardan los datos
 
 En las ejecuciones con Docker y de desarrollo, todos los datos persistentes están en `data_library/`, en la raíz del repositorio. Esta carpeta está ignorada por git. La aplicación de macOS guarda su propia copia en `~/Library/Application Support/Babel` (consulta [Datos, registros y primer arranque](#datos-registros-y-primer-arranque)).
@@ -389,7 +429,10 @@ babel/
 │   │   ├── errors.py      # Errores de la API como códigos (la interfaz los traduce)
 │   │   ├── routers/       # Endpoints de la API
 │   │   ├── services/      # Servicios de OCR y portadas
+│   │   ├── sync/          # Sincronización con el móvil: fusión, adb, sesión (ver "App para Android")
 │   │   └── desktop.py     # Lanzador de la app de macOS (pywebview)
+│   ├── tests/             # pytest: fusión de la sincronización y API
+│   ├── tools/             # gen_ocr_fixtures.py (casos de prueba del OCR compartidos)
 │   ├── pyproject.toml     # Dependencias de Python (uv)
 │   └── Dockerfile
 ├── frontend/          # SvelteKit
@@ -400,10 +443,13 @@ babel/
 │   │       ├── components/    # BookCard, BookList, BookCover, TagInput, ...
 │   │       ├── i18n/          # Traducciones (en.ts, es.ts) y t()
 │   │       ├── coverPalette.ts  # Paleta de tonos de las portadas generadas
-│   │       ├── api.ts          # Cliente de la API del backend
+│   │       ├── api.ts          # Elige el backend: HTTP (escritorio) o en el dispositivo (Android)
+│   │       ├── backend/        # http.ts, y local/ (SQLite + OCR + sincronización para Android)
 │   │       └── types.ts
+│   ├── android/           # Proyecto Capacitor (generado y luego editado)
 │   └── Dockerfile
 ├── desktop/           # App de macOS: script de construcción, spec de PyInstaller, icono
+├── mobile/            # Android: build-apk.sh, install-on-phone.sh, script del icono
 ├── data_library/      # Datos persistentes (ignorados por git)
 │   ├── db/babel.db        # Base de datos SQLite
 │   └── uploads/covers/    # Portadas

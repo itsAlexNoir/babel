@@ -21,3 +21,7 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Copied by scripts/copy-ocr-assets.mjs for the Android build
+/static/tesseract/
+/build-android/

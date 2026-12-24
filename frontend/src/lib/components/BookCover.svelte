@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Book } from '$lib/types';
 	import { coverTint } from '$lib/coverPalette';
+	import { coverUrl as resolveCover } from '$lib/api';
 	import { t } from '$lib/i18n/index.svelte';
 
 	let { book, size = 'm' }: {
@@ -8,7 +9,7 @@
 		size?: 's' | 'm' | 'l';
 	} = $props();
 
-	const coverUrl = $derived(book.cover_image_path ? `/uploads/${book.cover_image_path}` : null);
+	const coverUrl = $derived(book.cover_image_path ? resolveCover(book.cover_image_path) : null);
 	const tint = $derived(coverTint(book.title));
 </script>
 

@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .database import UPLOAD_DIR, Base, engine, migrate
-from .routers import archived, books, borrowed, data, ocr
+from .routers import archived, books, borrowed, data, ocr, sync
 
 Base.metadata.create_all(bind=engine)
 migrate()
@@ -30,6 +30,7 @@ app.include_router(borrowed.router)
 app.include_router(archived.router)
 app.include_router(ocr.router)
 app.include_router(data.router)
+app.include_router(sync.router)
 
 # Serve uploaded files (covers, etc.)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

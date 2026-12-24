@@ -3,6 +3,9 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import Toast from '$lib/components/Toast.svelte';
+	import PhoneSync from '$lib/components/PhoneSync.svelte';
+	import { initSyncListener } from '$lib/api';
+	import { isAndroid } from '$lib/platform';
 	import { i18n, t, type Locale, type MessageKey } from '$lib/i18n/index.svelte';
 
 	let { children } = $props();
@@ -14,6 +17,8 @@
 	onMount(() => {
 		const stored = localStorage.getItem('babel-theme');
 		theme = stored === 'light' || stored === 'dark' ? stored : null;
+		// Android: start a sync when the computer opens Babel with its sync link.
+		if (isAndroid) initSyncListener();
 	});
 
 	function toggleTheme() {
@@ -120,6 +125,9 @@
 </div>
 
 <Toast />
+{#if isAndroid}
+	<PhoneSync />
+{/if}
 
 <style>
 	.shell {

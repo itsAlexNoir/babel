@@ -1,10 +1,16 @@
 import nodeAdapter from '@sveltejs/adapter-node';
 import staticAdapter from '@sveltejs/adapter-static';
 
-// BABEL_TARGET=desktop builds a static single-page app that the FastAPI
-// backend serves inside the macOS app (see desktop/). The default build is
-// the Node server used by Docker.
-const desktop = process.env.BABEL_TARGET === 'desktop';
+// BABEL_TARGET picks the build:
+// - unset: the Node server used by Docker;
+// - desktop: a static single-page app that the FastAPI backend serves inside
+//   the macOS app (see desktop/);
+// - android: a static single-page app for the Capacitor shell (android/). It
+//   has no server: `$backend` is the TypeScript copy of the backend that
+//   runs on the phone (src/lib/backend/local).
+const target = process.env.BABEL_TARGET;
+const desktop = target === 'desktop';
+const android = target === 'android';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -13,7 +19,14 @@ const config = {
 		runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 	},
 	kit: {
-		adapter: desktop ? staticAdapter({ fallback: 'index.html' }) : nodeAdapter(),
+		adapter: android
+			? staticAdapter({ pages: 'build-android', assets: 'build-android', fallback: 'index.html' })
+			: desktop
+				? staticAdapter({ fallback: 'index.html' })
+				: nodeAdapter(),
+		alias: {
+			$backend: android ? 'src/lib/backend/local/index.ts' : 'src/lib/backend/http.ts'
+		},
 		csrf: {
 			// ORIGIN (docker-compose.yml) is http://localhost:3000. Also accept the other
 			// addresses of this machine, e.g. http://0.0.0.0:3000 from the "Listening on"

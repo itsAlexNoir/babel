@@ -1,10 +1,14 @@
-# Babel — Library Catalogue Manager
+<p align="center">
+  <img src="desktop/icon/babel.svg" alt="Babel logo" width="160">
+</p>
+
+<h1 align="center">Babel — Library Catalogue Manager</h1>
 
 **English** · [Español](README.es.md)
 
-A local library catalogue app for managing your book collection. Track books, mark them as borrowed or archived, upload covers, and extract book data from photos using OCR. The interface is available in **English and Spanish**.
+A local library catalogue app for managing your book collection. Track books, mark them as borrowed or archived, upload covers, and extract book data from photos using OCR. It runs as a Docker app, a **macOS app** and a standalone **Android app**, and the interface is available in **English and Spanish**.
 
-**Stack:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (macOS app)
+**Stack:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (macOS app) · Capacitor (Android app)
 
 > **Platform note:** This guide targets macOS on Apple Silicon (M4/M3/M2/M1). The Docker images are built natively for `linux/arm64`.
 
@@ -243,6 +247,42 @@ Only one Babel can run at a time; a second one shows an alert and exits. System 
 
 ---
 
+## Android app
+
+Babel also runs on Android as a **standalone app**: the catalogue, the OCR scan and the Open Library look-ups all work on the phone with no server and no internet (only the cover/metadata look-up needs a connection). It is installed from a file (an APK), not from the Play Store. The phone and the Mac keep **separate** catalogues and you merge them with one button, over a USB cable. Nothing goes through a cloud.
+
+### Build and install
+
+```bash
+# one-time: JDK 21 and the Android SDK (Android Studio installs the SDK)
+brew install --cask temurin@21
+
+mobile/build-apk.sh --install     # builds a signed APK and installs it on the connected phone
+mobile/build-apk.sh               # build only: mobile/dist/Babel.apk
+mobile/build-apk.sh --debug       # debug build, for testing
+mobile/install-on-phone.sh        # install mobile/dist/Babel.apk again
+```
+
+The first release build creates your signing key in `~/.babel-signing/` and keeps its password in the macOS Keychain (item `babel-android-keystore`). **Back both up.** An update can only be installed over the old app if it is signed with the same key; otherwise you must uninstall first, which erases the phone's catalogue (sync before you do).
+
+The phone needs **USB debugging**: Settings → About phone → tap *Build number* 7 times; then Settings → Developer options → *USB debugging*. Connect the cable and tap *Allow* on the phone. On Samsung phones also: turn off *Auto Blocker* if it refuses the install, and choose *Install anyway* if Play Protect asks.
+
+### Sync with the phone
+
+1. Connect the phone with the cable and unlock it.
+2. In the desktop app, open **Data → Sync with phone** and press the button.
+
+The Mac opens the app on the phone, and the two catalogues are merged by book: the newest edit of each book wins, deletions count as edits, and covers are copied both ways. The first time, books that exist on both sides (same ISBN, or same title and author) are matched, not duplicated. Before every sync the Mac copies its database to `backups/` next to the data folder (the last 10 are kept). The transfer runs only on the cable, through `adb reverse`, and is protected by a one-time token.
+
+If you have more than one device attached, set `BABEL_ADB_SERIAL` to the phone's serial (`adb devices`).
+
+### Development notes
+
+- The Android build uses the same web app as the desktop one. `BABEL_TARGET=android` swaps the HTTP client for a TypeScript copy of the backend (`frontend/src/lib/backend/local/`) on SQLite, and builds to `frontend/build-android/`.
+- The OCR parser exists twice (Python and TypeScript). `cd backend && uv run python tools/gen_ocr_fixtures.py` regenerates the shared test cases, and `npm test` (in `frontend/`) checks that the TypeScript parser gives the same answers as Python. Run it after changing either parser.
+- Backend tests: `cd backend && uv run --group dev pytest`.
+- App icon: `mobile/make-android-icons.sh` renders it from `desktop/icon/babel.svg` (needs `brew install librsvg`).
+
 ## Where the data lives
 
 For Docker and development runs, all persistent data is in `data_library/` at the repository root. This folder is git-ignored. The macOS app keeps its own copy in `~/Library/Application Support/Babel` (see [Desktop data, logs and first run](#desktop-data-logs-and-first-run)).
@@ -389,7 +429,10 @@ babel/
 │   │   ├── errors.py      # API errors as codes (the UI translates them)
 │   │   ├── routers/       # API endpoints
 │   │   ├── services/      # OCR + cover services
+│   │   ├── sync/          # Phone sync: merge, adb, session (see "Android app")
 │   │   └── desktop.py     # macOS app launcher (pywebview)
+│   ├── tests/             # pytest: sync merge and API
+│   ├── tools/             # gen_ocr_fixtures.py (shared OCR test cases)
 │   ├── pyproject.toml     # Python dependencies (uv)
 │   └── Dockerfile
 ├── frontend/          # SvelteKit
@@ -400,10 +443,13 @@ babel/
 │   │       ├── components/    # BookCard, BookList, BookCover, TagInput, ...
 │   │       ├── i18n/          # Translations (en.ts, es.ts) and t()
 │   │       ├── coverPalette.ts  # Generated-cover tint palette
-│   │       ├── api.ts          # Backend API client
+│   │       ├── api.ts          # Picks the backend: HTTP (desktop) or on-device (Android)
+│   │       ├── backend/        # http.ts, and local/ (SQLite + OCR + sync for Android)
 │   │       └── types.ts
+│   ├── android/           # Capacitor project (generated, then edited)
 │   └── Dockerfile
 ├── desktop/           # macOS app: build script, PyInstaller spec, icon
+├── mobile/            # Android: build-apk.sh, install-on-phone.sh, icon script
 ├── data_library/      # Persisted data (git-ignored)
 │   ├── db/babel.db        # SQLite database
 │   └── uploads/covers/    # Cover images

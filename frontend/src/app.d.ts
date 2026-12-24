@@ -10,4 +10,9 @@ declare global {
 	}
 }
 
+declare global {
+	/** Set by vite.config.ts from BABEL_TARGET: 'android', 'desktop' or 'web'. */
+	const __BABEL_TARGET__: string;
+}
+
 export {};

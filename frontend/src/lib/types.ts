@@ -2,6 +2,8 @@ export type BookStatus = 'available' | 'borrowed' | 'archived';
 
 export interface Book {
 	id: number;
+	/** Identifies the book on every device (sync). */
+	uid: string;
 	title: string;
 	original_title: string | null;
 	author: string;

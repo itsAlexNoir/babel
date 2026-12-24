@@ -1,0 +1,1075 @@
+{
+ "cases": [
+  {
+   "name": "es_copyright_basic",
+   "text": "Título original: The Left Hand of Darkness\n© Ursula K. Le Guin, 1969\n© de la traducción: Matilde Horne, 1973\n© Editorial Minotauro, S.A., 2005\nPrimera edición: marzo de 2005\nDerechos reservados\nISBN 978-84-450-7447-4\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "titulo original: the left hand of darkness\n© ursula k. le guin, 1969\n© de la traduccion: matilde horne, 1973\n© editorial minotauro, s.a., 2005\nprimera edicion: marzo de 2005\nderechos reservados\nisbn 978-84-450-7447-4\n",
+   "parsed": {
+    "title": null,
+    "original_title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Minotauro",
+    "original_pub_date": "1969",
+    "publishing_date": "2005",
+    "language": "Spanish",
+    "raw_text": "Título original: The Left Hand of Darkness\n© Ursula K. Le Guin, 1969\n© de la traducción: Matilde Horne, 1973\n© Editorial Minotauro, S.A., 2005\nPrimera edición: marzo de 2005\nDerechos reservados\nISBN 978-84-450-7447-4\n"
+   }
+  },
+  {
+   "name": "es_copyright_ocr_noise",
+   "text": "Título OTigina]: La tregua\nCopyright O Mario BENEDETTI, 1960\nTraducción de Inga Pellisa\nEdiciones Alfaguara, S.A. España\nwww.alfaguara.com\nDerechos reservados © 1999, Santillana\nPrimera edición: 1999\nDepósito legal: M-12345-1999\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "titulo otigina]: la tregua\ncopyright o mario benedetti, 1960\ntraduccion de inga pellisa\nediciones alfaguara, s.a. espana\nwww.alfaguara.com\nderechos reservados © 1999, santillana\nprimera edicion: 1999\ndeposito legal: m-12345-1999\n",
+   "parsed": {
+    "title": null,
+    "original_title": "La tregua",
+    "author": "Mario Benedetti",
+    "isbn": null,
+    "translator": "Inga Pellisa",
+    "publisher": "Alfaguara",
+    "original_pub_date": "1960",
+    "publishing_date": "1999",
+    "language": "Spanish",
+    "raw_text": "Título OTigina]: La tregua\nCopyright O Mario BENEDETTI, 1960\nTraducción de Inga Pellisa\nEdiciones Alfaguara, S.A. España\nwww.alfaguara.com\nDerechos reservados © 1999, Santillana\nPrimera edición: 1999\nDepósito legal: M-12345-1999\n"
+   }
+  },
+  {
+   "name": "en_copyright_penguin",
+   "text": "First published in Great Britain in 1949 by Secker & Warburg\nThis edition published in Penguin Books 2000\nCopyright © George Orwell, 1949\nAll rights reserved\nPenguin Books Ltd\nwww.penguin.com\nISBN-10: 0-14-118776-1\nPrinted in England\n",
+   "is_copyright": true,
+   "language": "English",
+   "fold": "first published in great britain in 1949 by secker & warburg\nthis edition published in penguin books 2000\ncopyright © george orwell, 1949\nall rights reserved\npenguin books ltd\nwww.penguin.com\nisbn-10: 0-14-118776-1\nprinted in england\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "George Orwell",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Penguin Books",
+    "original_pub_date": "1949",
+    "publishing_date": "2000",
+    "language": "English",
+    "raw_text": "First published in Great Britain in 1949 by Secker & Warburg\nThis edition published in Penguin Books 2000\nCopyright © George Orwell, 1949\nAll rights reserved\nPenguin Books Ltd\nwww.penguin.com\nISBN-10: 0-14-118776-1\nPrinted in England\n"
+   }
+  },
+  {
+   "name": "en_copyright_translated",
+   "text": "Originally published in Spanish as Cien años de soledad\nCopyright © 1967 by Gabriel García Márquez\nTranslation copyright © 1970 by Gregory Rabassa\nTranslated by Gregory Rabassa\nFirst Edition 1970\nAll rights reserved\nHarper & Row, Publishers, Inc.\nISBN 0-06-011418-1\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "originally published in spanish as cien anos de soledad\ncopyright © 1967 by gabriel garcia marquez\ntranslation copyright © 1970 by gregory rabassa\ntranslated by gregory rabassa\nfirst edition 1970\nall rights reserved\nharper & row, publishers, inc.\nisbn 0-06-011418-1\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "by Gabriel García Márquez",
+    "isbn": null,
+    "translator": "copyright © 1970 by Gregory Rabassa",
+    "publisher": "Harper & Row, Publishers",
+    "original_pub_date": "1967",
+    "publishing_date": "1970",
+    "language": "Spanish",
+    "raw_text": "Originally published in Spanish as Cien años de soledad\nCopyright © 1967 by Gabriel García Márquez\nTranslation copyright © 1970 by Gregory Rabassa\nTranslated by Gregory Rabassa\nFirst Edition 1970\nAll rights reserved\nHarper & Row, Publishers, Inc.\nISBN 0-06-011418-1\n"
+   }
+  },
+  {
+   "name": "es_publicado_originalmente",
+   "text": "Publicado originalmente en inglés por Random House en 1962\nCopyright © 1962 Anthony BURGESS\nImagen de portada: Foto de Dave Alan\nTraducido por Ana Nuño\nGrupo Editorial Planeta, S. A. de C. V.\nMéxico\nPrimera edición: 2012\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "publicado originalmente en ingles por random house en 1962\ncopyright © 1962 anthony burgess\nimagen de portada: foto de dave alan\ntraducido por ana nuno\ngrupo editorial planeta, s. a. de c. v.\nmexico\nprimera edicion: 2012\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Anthony Burgess",
+    "isbn": null,
+    "translator": "Ana Nuño",
+    "publisher": "Editorial Planeta",
+    "original_pub_date": "1962",
+    "publishing_date": "2012",
+    "language": "Spanish",
+    "raw_text": "Publicado originalmente en inglés por Random House en 1962\nCopyright © 1962 Anthony BURGESS\nImagen de portada: Foto de Dave Alan\nTraducido por Ana Nuño\nGrupo Editorial Planeta, S. A. de C. V.\nMéxico\nPrimera edición: 2012\n"
+   }
+  },
+  {
+   "name": "es_two_companies_site",
+   "text": "© Anagrama, 2010\nEditorial Anagrama S.A.\nPedró de la Creu, 58\nEditorial Seix Barral\nwww.anagrama-ed.es\nDerechos reservados\nPrimera edición: octubre de 2010\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "© anagrama, 2010\neditorial anagrama s.a.\npedro de la creu, 58\neditorial seix barral\nwww.anagrama-ed.es\nderechos reservados\nprimera edicion: octubre de 2010\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Anagrama",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Anagrama",
+    "original_pub_date": null,
+    "publishing_date": "2010",
+    "language": "Spanish",
+    "raw_text": "© Anagrama, 2010\nEditorial Anagrama S.A.\nPedró de la Creu, 58\nEditorial Seix Barral\nwww.anagrama-ed.es\nDerechos reservados\nPrimera edición: octubre de 2010\n"
+   }
+  },
+  {
+   "name": "es_translator_label_alone",
+   "text": "Traducción\nFrancisco Torres Oliver\n© Herederos de Italo Calvino\nEdiciones Siruela, S.L.\nEdición: 2007\nTítulo original: Il barone rampante\nISBN: 978-84-9841-110-0\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "traduccion\nfrancisco torres oliver\n© herederos de italo calvino\nediciones siruela, s.l.\nedicion: 2007\ntitulo original: il barone rampante\nisbn: 978-84-9841-110-0\n",
+   "parsed": {
+    "title": null,
+    "original_title": "Il barone rampante",
+    "author": "Herederos de Italo Calvino",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Siruela",
+    "original_pub_date": null,
+    "publishing_date": "2007",
+    "language": "Spanish",
+    "raw_text": "Traducción\nFrancisco Torres Oliver\n© Herederos de Italo Calvino\nEdiciones Siruela, S.L.\nEdición: 2007\nTítulo original: Il barone rampante\nISBN: 978-84-9841-110-0\n"
+   }
+  },
+  {
+   "name": "es_name_small_caps",
+   "text": "Copyright © Aubrey MAGEE 1998\nAll rights reserved\nFirst published in 1998\nEdiciones del Viento\n",
+   "is_copyright": true,
+   "language": "English",
+   "fold": "copyright © aubrey magee 1998\nall rights reserved\nfirst published in 1998\nediciones del viento\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Aubrey Magee",
+    "isbn": null,
+    "translator": null,
+    "publisher": "del Viento",
+    "original_pub_date": "1998",
+    "publishing_date": "1998",
+    "language": "English",
+    "raw_text": "Copyright © Aubrey MAGEE 1998\nAll rights reserved\nFirst published in 1998\nEdiciones del Viento\n"
+   }
+  },
+  {
+   "name": "es_cover_simple",
+   "text": "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "el nombre de la rosa\numberto eco\neditorial lumen\n1980\n",
+   "parsed": {
+    "title": "El nombre de la rosa",
+    "original_title": null,
+    "author": "Umberto Eco",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Editorial Lumen",
+    "original_pub_date": null,
+    "publishing_date": "1980",
+    "language": null,
+    "raw_text": "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n"
+   }
+  },
+  {
+   "name": "en_cover_by",
+   "text": "The Old Man and the Sea\nby Ernest Hemingway\nScribner Publishing\n1952\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "the old man and the sea\nby ernest hemingway\nscribner publishing\n1952\n",
+   "parsed": {
+    "title": "The Old Man and the Sea",
+    "original_title": null,
+    "author": "Ernest Hemingway",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Scribner Publishing",
+    "original_pub_date": null,
+    "publishing_date": "1952",
+    "language": null,
+    "raw_text": "The Old Man and the Sea\nby Ernest Hemingway\nScribner Publishing\n1952\n"
+   }
+  },
+  {
+   "name": "en_cover_two_words",
+   "text": "Dune\nFrank Herbert\nChilton Books\n1965 2005\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "dune\nfrank herbert\nchilton books\n1965 2005\n",
+   "parsed": {
+    "title": "Dune",
+    "original_title": null,
+    "author": "Frank Herbert",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Chilton Books",
+    "original_pub_date": "1965",
+    "publishing_date": "2005",
+    "language": null,
+    "raw_text": "Dune\nFrank Herbert\nChilton Books\n1965 2005\n"
+   }
+  },
+  {
+   "name": "cover_no_author",
+   "text": "CIEN AÑOS DE SOLEDAD\nEdición conmemorativa\nReal Academia Española\n2007\n",
+   "is_copyright": false,
+   "language": "Spanish",
+   "fold": "cien anos de soledad\nedicion conmemorativa\nreal academia espanola\n2007\n",
+   "parsed": {
+    "title": "CIEN AÑOS DE SOLEDAD",
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": "2007",
+    "language": "Spanish",
+    "raw_text": "CIEN AÑOS DE SOLEDAD\nEdición conmemorativa\nReal Academia Española\n2007\n"
+   }
+  },
+  {
+   "name": "cover_many_years",
+   "text": "Orgullo y prejuicio\nJane Austen\nEdiciones Cátedra\nEdición 1813 - 1994 - 2012\n",
+   "is_copyright": false,
+   "language": "Spanish",
+   "fold": "orgullo y prejuicio\njane austen\nediciones catedra\nedicion 1813 - 1994 - 2012\n",
+   "parsed": {
+    "title": "Orgullo y prejuicio",
+    "original_title": null,
+    "author": "Jane Austen",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Ediciones Cátedra",
+    "original_pub_date": "1813",
+    "publishing_date": "2012",
+    "language": "Spanish",
+    "raw_text": "Orgullo y prejuicio\nJane Austen\nEdiciones Cátedra\nEdición 1813 - 1994 - 2012\n"
+   }
+  },
+  {
+   "name": "blank",
+   "text": "",
+   "is_copyright": false,
+   "language": null,
+   "fold": "",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": ""
+   }
+  },
+  {
+   "name": "whitespace",
+   "text": "   \n \n\t\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "   \n \n\t\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": "   \n \n\t\n"
+   }
+  },
+  {
+   "name": "single_line",
+   "text": "Rayuela",
+   "is_copyright": false,
+   "language": null,
+   "fold": "rayuela",
+   "parsed": {
+    "title": "Rayuela",
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": "Rayuela"
+   }
+  },
+  {
+   "name": "formfeed_end",
+   "text": "Ficciones\nJorge Luis Borges\nEditorial Alianza\n1944\n\f",
+   "is_copyright": false,
+   "language": null,
+   "fold": "ficciones\njorge luis borges\neditorial alianza\n1944\n\f",
+   "parsed": {
+    "title": "Ficciones",
+    "original_title": null,
+    "author": "Jorge Luis Borges",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Editorial Alianza",
+    "original_pub_date": null,
+    "publishing_date": "1944",
+    "language": null,
+    "raw_text": "Ficciones\nJorge Luis Borges\nEditorial Alianza\n1944\n\f"
+   }
+  },
+  {
+   "name": "formfeed_middle",
+   "text": "Título original: Ficciones\f© Jorge Luis Borges, 1944\nAlianza Editorial, S.A.\nDerechos reservados\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "titulo original: ficciones\f© jorge luis borges, 1944\nalianza editorial, s.a.\nderechos reservados\n",
+   "parsed": {
+    "title": null,
+    "original_title": "Ficciones",
+    "author": "Jorge Luis Borges",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Alianza Editorial",
+    "original_pub_date": null,
+    "publishing_date": "1944",
+    "language": "Spanish",
+    "raw_text": "Título original: Ficciones\f© Jorge Luis Borges, 1944\nAlianza Editorial, S.A.\nDerechos reservados\n"
+   }
+  },
+  {
+   "name": "crlf",
+   "text": "Title Here\r\nAuthor Name\r\nSome Press\r\n1999\r\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "title here\r\nauthor name\r\nsome press\r\n1999\r\n",
+   "parsed": {
+    "title": "Title Here",
+    "original_title": null,
+    "author": "Author Name",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Some Press",
+    "original_pub_date": null,
+    "publishing_date": "1999",
+    "language": null,
+    "raw_text": "Title Here\r\nAuthor Name\r\nSome Press\r\n1999\r\n"
+   }
+  },
+  {
+   "name": "isbn_only",
+   "text": "Algún libro\nISBN 9788437604947\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "algun libro\nisbn 9788437604947\n",
+   "parsed": {
+    "title": "Algún libro",
+    "original_title": null,
+    "author": null,
+    "isbn": "9788437604947",
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": "Algún libro\nISBN 9788437604947\n"
+   }
+  },
+  {
+   "name": "isbn_bad_check",
+   "text": "Libro\nISBN 978-84-376-0494-8\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "libro\nisbn 978-84-376-0494-8\n",
+   "parsed": {
+    "title": "Libro",
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": "Libro\nISBN 978-84-376-0494-8\n"
+   }
+  },
+  {
+   "name": "french_text",
+   "text": "Le Petit Prince\nAntoine de Saint-Exupéry\nÉditions Gallimard\nFrançais 1943\n",
+   "is_copyright": false,
+   "language": "French",
+   "fold": "le petit prince\nantoine de saint-exupery\neditions gallimard\nfrancais 1943\n",
+   "parsed": {
+    "title": "Le Petit Prince",
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": "1943",
+    "language": "French",
+    "raw_text": "Le Petit Prince\nAntoine de Saint-Exupéry\nÉditions Gallimard\nFrançais 1943\n"
+   }
+  },
+  {
+   "name": "german_text",
+   "text": "Der Process\nFranz Kafka\nVerlag Die Schmiede\nDeutsch 1925\n",
+   "is_copyright": false,
+   "language": "German",
+   "fold": "der process\nfranz kafka\nverlag die schmiede\ndeutsch 1925\n",
+   "parsed": {
+    "title": "Der Process",
+    "original_title": null,
+    "author": "Franz Kafka",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Verlag Die Schmiede",
+    "original_pub_date": null,
+    "publishing_date": "1925",
+    "language": "German",
+    "raw_text": "Der Process\nFranz Kafka\nVerlag Die Schmiede\nDeutsch 1925\n"
+   }
+  },
+  {
+   "name": "portuguese",
+   "text": "Ensaio sobre a cegueira\nJosé Saramago\nEditorial Caminho\nportugues 1995\n",
+   "is_copyright": false,
+   "language": "Portuguese",
+   "fold": "ensaio sobre a cegueira\njose saramago\neditorial caminho\nportugues 1995\n",
+   "parsed": {
+    "title": "Ensaio sobre a cegueira",
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": "Editorial Caminho",
+    "original_pub_date": null,
+    "publishing_date": "1995",
+    "language": "Portuguese",
+    "raw_text": "Ensaio sobre a cegueira\nJosé Saramago\nEditorial Caminho\nportugues 1995\n"
+   }
+  },
+  {
+   "name": "copyright_marker_and_symbol",
+   "text": "© 2001 Alguien Más\nISBN 978-0-307-47472-8\n",
+   "is_copyright": true,
+   "language": null,
+   "fold": "© 2001 alguien mas\nisbn 978-0-307-47472-8\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Alguien Más",
+    "isbn": "9780307474728",
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": "2001",
+    "language": null,
+    "raw_text": "© 2001 Alguien Más\nISBN 978-0-307-47472-8\n"
+   }
+  },
+  {
+   "name": "company_legal_suffixes",
+   "text": "© Penguin Random House Grupo Editorial, S.A.U.\nEdiciones B, S.L.\nEditorial Planeta SA España\nHarper Collins Publishers LLC\nDerechos reservados\nPrimera edición 2018\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "© penguin random house grupo editorial, s.a.u.\nediciones b, s.l.\neditorial planeta sa espana\nharper collins publishers llc\nderechos reservados\nprimera edicion 2018\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": "Penguin Random House Grupo Editorial",
+    "original_pub_date": null,
+    "publishing_date": "2018",
+    "language": "Spanish",
+    "raw_text": "© Penguin Random House Grupo Editorial, S.A.U.\nEdiciones B, S.L.\nEditorial Planeta SA España\nHarper Collins Publishers LLC\nDerechos reservados\nPrimera edición 2018\n"
+   }
+  },
+  {
+   "name": "accented_company",
+   "text": "© Editorial Perú, 2001\nEdiciones Ñandú S.A. México\nDerechos reservados © 2001\nPrimera edición: 2001\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "© editorial peru, 2001\nediciones nandu s.a. mexico\nderechos reservados © 2001\nprimera edicion: 2001\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": "Perú",
+    "original_pub_date": null,
+    "publishing_date": "2001",
+    "language": "Spanish",
+    "raw_text": "© Editorial Perú, 2001\nEdiciones Ñandú S.A. México\nDerechos reservados © 2001\nPrimera edición: 2001\n"
+   }
+  },
+  {
+   "name": "translator_inline_en",
+   "text": "Copyright © 2015 Elena Ferrante\nTranslation by Ann Goldstein\nEuropa Editions\nwww.europaeditions.com\nFirst edition 2015\nAll rights reserved\n",
+   "is_copyright": true,
+   "language": "English",
+   "fold": "copyright © 2015 elena ferrante\ntranslation by ann goldstein\neuropa editions\nwww.europaeditions.com\nfirst edition 2015\nall rights reserved\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Elena Ferrante",
+    "isbn": null,
+    "translator": "Ann Goldstein",
+    "publisher": "Europa Editions",
+    "original_pub_date": null,
+    "publishing_date": "2015",
+    "language": "English",
+    "raw_text": "Copyright © 2015 Elena Ferrante\nTranslation by Ann Goldstein\nEuropa Editions\nwww.europaeditions.com\nFirst edition 2015\nAll rights reserved\n"
+   }
+  },
+  {
+   "name": "original_title_next_line",
+   "text": "Título original\nPedro Páramo\n© Juan Rulfo, 1955\nEditorial RM\nDerechos reservados\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "titulo original\npedro paramo\n© juan rulfo, 1955\neditorial rm\nderechos reservados\n",
+   "parsed": {
+    "title": null,
+    "original_title": "Pedro Páramo",
+    "author": "Juan Rulfo",
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": "1955",
+    "language": "Spanish",
+    "raw_text": "Título original\nPedro Páramo\n© Juan Rulfo, 1955\nEditorial RM\nDerechos reservados\n"
+   }
+  },
+  {
+   "name": "cover_text_with_digits",
+   "text": "Fahrenheit 451\nRay Bradbury\nBallantine Books\n1953\n",
+   "is_copyright": false,
+   "language": null,
+   "fold": "fahrenheit 451\nray bradbury\nballantine books\n1953\n",
+   "parsed": {
+    "title": "Fahrenheit 451",
+    "original_title": null,
+    "author": "Ray Bradbury",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Ballantine Books",
+    "original_pub_date": null,
+    "publishing_date": "1953",
+    "language": null,
+    "raw_text": "Fahrenheit 451\nRay Bradbury\nBallantine Books\n1953\n"
+   }
+  },
+  {
+   "name": "es_first_edition_two_years",
+   "text": "Primera edición: marzo de 1998, reimpresión 2003\n© Autor Ejemplo, 1998\nEditorial Tusquets, S.A.\nDerechos reservados\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "primera edicion: marzo de 1998, reimpresion 2003\n© autor ejemplo, 1998\neditorial tusquets, s.a.\nderechos reservados\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Autor Ejemplo",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Tusquets",
+    "original_pub_date": "1998",
+    "publishing_date": "2003",
+    "language": "Spanish",
+    "raw_text": "Primera edición: marzo de 1998, reimpresión 2003\n© Autor Ejemplo, 1998\nEditorial Tusquets, S.A.\nDerechos reservados\n"
+   }
+  },
+  {
+   "name": "en_first_published_two_years",
+   "text": "First published 1932, reprinted 1999\nCopyright © Aldous Huxley\nChatto & Windus Ltd\nAll rights reserved\n",
+   "is_copyright": true,
+   "language": "English",
+   "fold": "first published 1932, reprinted 1999\ncopyright © aldous huxley\nchatto & windus ltd\nall rights reserved\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Aldous Huxley",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Chatto & Windus",
+    "original_pub_date": "1932",
+    "publishing_date": "1999",
+    "language": "English",
+    "raw_text": "First published 1932, reprinted 1999\nCopyright © Aldous Huxley\nChatto & Windus Ltd\nAll rights reserved\n"
+   }
+  },
+  {
+   "name": "es_originalmente_two_years",
+   "text": "Publicado originalmente por Gallimard en 1942 y 1947\n© Albert Camus\nPrimera edición: 1996\nDerechos reservados\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "publicado originalmente por gallimard en 1942 y 1947\n© albert camus\nprimera edicion: 1996\nderechos reservados\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Albert Camus",
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": "1942",
+    "publishing_date": "1996",
+    "language": "Spanish",
+    "raw_text": "Publicado originalmente por Gallimard en 1942 y 1947\n© Albert Camus\nPrimera edición: 1996\nDerechos reservados\n"
+   }
+  },
+  {
+   "name": "weird_unicode",
+   "text": "ÁÉÍÓÚ ñÑ ü\nÆgir Þórr\n© Søren Kierkegaard, 1843\nDerechos reservados\nEditorial Ørsted S.A.\n",
+   "is_copyright": true,
+   "language": "Spanish",
+   "fold": "aeiou nn u\nægir þorr\n© søren kierkegaard, 1843\nderechos reservados\neditorial ørsted s.a.\n",
+   "parsed": {
+    "title": null,
+    "original_title": null,
+    "author": "Søren Kierkegaard",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Ørsted",
+    "original_pub_date": null,
+    "publishing_date": "1843",
+    "language": "Spanish",
+    "raw_text": "ÁÉÍÓÚ ñÑ ü\nÆgir Þórr\n© Søren Kierkegaard, 1843\nDerechos reservados\nEditorial Ørsted S.A.\n"
+   }
+  }
+ ],
+ "combos": [
+  {
+   "name": "cover_plus_copyright",
+   "texts": [
+    "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n",
+    "Título original: The Left Hand of Darkness\n© Ursula K. Le Guin, 1969\n© de la traducción: Matilde Horne, 1973\n© Editorial Minotauro, S.A., 2005\nPrimera edición: marzo de 2005\nDerechos reservados\nISBN 978-84-450-7447-4\n"
+   ],
+   "merged": {
+    "title": "El nombre de la rosa",
+    "original_title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Minotauro",
+    "original_pub_date": "1969",
+    "publishing_date": "2005",
+    "language": "Spanish",
+    "raw_text": "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n\n---\nTítulo original: The Left Hand of Darkness\n© Ursula K. Le Guin, 1969\n© de la traducción: Matilde Horne, 1973\n© Editorial Minotauro, S.A., 2005\nPrimera edición: marzo de 2005\nDerechos reservados\nISBN 978-84-450-7447-4\n"
+   }
+  },
+  {
+   "name": "copyright_plus_cover_reversed",
+   "texts": [
+    "Título OTigina]: La tregua\nCopyright O Mario BENEDETTI, 1960\nTraducción de Inga Pellisa\nEdiciones Alfaguara, S.A. España\nwww.alfaguara.com\nDerechos reservados © 1999, Santillana\nPrimera edición: 1999\nDepósito legal: M-12345-1999\n",
+    "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n"
+   ],
+   "merged": {
+    "title": "El nombre de la rosa",
+    "original_title": "La tregua",
+    "author": "Mario Benedetti",
+    "isbn": null,
+    "translator": "Inga Pellisa",
+    "publisher": "Alfaguara",
+    "original_pub_date": "1960",
+    "publishing_date": "1999",
+    "language": "Spanish",
+    "raw_text": "Título OTigina]: La tregua\nCopyright O Mario BENEDETTI, 1960\nTraducción de Inga Pellisa\nEdiciones Alfaguara, S.A. España\nwww.alfaguara.com\nDerechos reservados © 1999, Santillana\nPrimera edición: 1999\nDepósito legal: M-12345-1999\n\n---\nEl nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n"
+   }
+  },
+  {
+   "name": "three_images",
+   "texts": [
+    "The Old Man and the Sea\nby Ernest Hemingway\nScribner Publishing\n1952\n",
+    "First published in Great Britain in 1949 by Secker & Warburg\nThis edition published in Penguin Books 2000\nCopyright © George Orwell, 1949\nAll rights reserved\nPenguin Books Ltd\nwww.penguin.com\nISBN-10: 0-14-118776-1\nPrinted in England\n",
+    ""
+   ],
+   "merged": {
+    "title": "The Old Man and the Sea",
+    "original_title": null,
+    "author": "George Orwell",
+    "isbn": null,
+    "translator": null,
+    "publisher": "Penguin Books",
+    "original_pub_date": "1949",
+    "publishing_date": "2000",
+    "language": "English",
+    "raw_text": "The Old Man and the Sea\nby Ernest Hemingway\nScribner Publishing\n1952\n\n---\nFirst published in Great Britain in 1949 by Secker & Warburg\nThis edition published in Penguin Books 2000\nCopyright © George Orwell, 1949\nAll rights reserved\nPenguin Books Ltd\nwww.penguin.com\nISBN-10: 0-14-118776-1\nPrinted in England\n"
+   }
+  },
+  {
+   "name": "only_blank",
+   "texts": [
+    "",
+    "   \n \n\t\n"
+   ],
+   "merged": {
+    "title": null,
+    "original_title": null,
+    "author": null,
+    "isbn": null,
+    "translator": null,
+    "publisher": null,
+    "original_pub_date": null,
+    "publishing_date": null,
+    "language": null,
+    "raw_text": ""
+   }
+  }
+ ],
+ "ratios": [
+  {
+   "a": "alfaguara",
+   "b": "alfaguara",
+   "ratio": 1.0
+  },
+  {
+   "a": "alfaguara",
+   "b": "alfa",
+   "ratio": 0.6153846153846154
+  },
+  {
+   "a": "anagramaed",
+   "b": "anagrama",
+   "ratio": 0.8888888888888888
+  },
+  {
+   "a": "editorialanagrama",
+   "b": "anagrama",
+   "ratio": 0.64
+  },
+  {
+   "a": "seixbarral",
+   "b": "anagrama",
+   "ratio": 0.3333333333333333
+  },
+  {
+   "a": "",
+   "b": "",
+   "ratio": 1.0
+  },
+  {
+   "a": "abc",
+   "b": "",
+   "ratio": 0.0
+  },
+  {
+   "a": "minotauro",
+   "b": "minotauro",
+   "ratio": 1.0
+  },
+  {
+   "a": "penguinbooks",
+   "b": "penguin",
+   "ratio": 0.7368421052631579
+  },
+  {
+   "a": "xyz",
+   "b": "abc",
+   "ratio": 0.0
+  },
+  {
+   "a": "abcabcabc",
+   "b": "abc",
+   "ratio": 0.5
+  },
+  {
+   "a": "aaaa",
+   "b": "aa",
+   "ratio": 0.6666666666666666
+  },
+  {
+   "a": "planeta",
+   "b": "planet",
+   "ratio": 0.9230769230769231
+  },
+  {
+   "a": "random house",
+   "b": "randomhouse",
+   "ratio": 0.9565217391304348
+  }
+ ],
+ "isbn": {
+  "clean": [
+   {
+    "input": "978-84-450-7447-4",
+    "result": {
+     "error": "invalid_isbn|978-84-450-7447-4"
+    }
+   },
+   {
+    "input": "0-14-118776-1",
+    "result": {
+     "error": "invalid_isbn|0-14-118776-1"
+    }
+   },
+   {
+    "input": " 9788437604947 ",
+    "result": {
+     "ok": "9788437604947"
+    }
+   },
+   {
+    "input": "123",
+    "result": {
+     "error": "invalid_isbn|123"
+    }
+   },
+   {
+    "input": "",
+    "result": {
+     "ok": null
+    }
+   },
+   {
+    "input": "  ",
+    "result": {
+     "ok": null
+    }
+   },
+   {
+    "input": "ISBN 0-306-40615-2",
+    "result": {
+     "ok": "0306406152"
+    }
+   },
+   {
+    "input": "080442957X",
+    "result": {
+     "ok": "080442957X"
+    }
+   },
+   {
+    "input": "080442957x",
+    "result": {
+     "ok": "080442957X"
+    }
+   },
+   {
+    "input": "978 84 376 0494 7",
+    "result": {
+     "ok": "9788437604947"
+    }
+   }
+  ],
+  "find": [
+   {
+    "input": "Título original: The Left Hand of Darkness\n© Ursula K. Le Guin, 1969\n© de la traducción: Matilde Horne, 1973\n© Editorial Minotauro, S.A., 2005\nPrimera edición: marzo de 2005\nDerechos reservados\nISBN 978-84-450-7447-4\n",
+    "result": null
+   },
+   {
+    "input": "Título OTigina]: La tregua\nCopyright O Mario BENEDETTI, 1960\nTraducción de Inga Pellisa\nEdiciones Alfaguara, S.A. España\nwww.alfaguara.com\nDerechos reservados © 1999, Santillana\nPrimera edición: 1999\nDepósito legal: M-12345-1999\n",
+    "result": null
+   },
+   {
+    "input": "First published in Great Britain in 1949 by Secker & Warburg\nThis edition published in Penguin Books 2000\nCopyright © George Orwell, 1949\nAll rights reserved\nPenguin Books Ltd\nwww.penguin.com\nISBN-10: 0-14-118776-1\nPrinted in England\n",
+    "result": null
+   },
+   {
+    "input": "Originally published in Spanish as Cien años de soledad\nCopyright © 1967 by Gabriel García Márquez\nTranslation copyright © 1970 by Gregory Rabassa\nTranslated by Gregory Rabassa\nFirst Edition 1970\nAll rights reserved\nHarper & Row, Publishers, Inc.\nISBN 0-06-011418-1\n",
+    "result": null
+   },
+   {
+    "input": "Publicado originalmente en inglés por Random House en 1962\nCopyright © 1962 Anthony BURGESS\nImagen de portada: Foto de Dave Alan\nTraducido por Ana Nuño\nGrupo Editorial Planeta, S. A. de C. V.\nMéxico\nPrimera edición: 2012\n",
+    "result": null
+   },
+   {
+    "input": "© Anagrama, 2010\nEditorial Anagrama S.A.\nPedró de la Creu, 58\nEditorial Seix Barral\nwww.anagrama-ed.es\nDerechos reservados\nPrimera edición: octubre de 2010\n",
+    "result": null
+   },
+   {
+    "input": "Traducción\nFrancisco Torres Oliver\n© Herederos de Italo Calvino\nEdiciones Siruela, S.L.\nEdición: 2007\nTítulo original: Il barone rampante\nISBN: 978-84-9841-110-0\n",
+    "result": null
+   },
+   {
+    "input": "Copyright © Aubrey MAGEE 1998\nAll rights reserved\nFirst published in 1998\nEdiciones del Viento\n",
+    "result": null
+   },
+   {
+    "input": "El nombre de la rosa\nUmberto Eco\nEditorial Lumen\n1980\n",
+    "result": null
+   },
+   {
+    "input": "The Old Man and the Sea\nby Ernest Hemingway\nScribner Publishing\n1952\n",
+    "result": null
+   },
+   {
+    "input": "Dune\nFrank Herbert\nChilton Books\n1965 2005\n",
+    "result": null
+   },
+   {
+    "input": "CIEN AÑOS DE SOLEDAD\nEdición conmemorativa\nReal Academia Española\n2007\n",
+    "result": null
+   },
+   {
+    "input": "Orgullo y prejuicio\nJane Austen\nEdiciones Cátedra\nEdición 1813 - 1994 - 2012\n",
+    "result": null
+   },
+   {
+    "input": "",
+    "result": null
+   },
+   {
+    "input": "   \n \n\t\n",
+    "result": null
+   },
+   {
+    "input": "Rayuela",
+    "result": null
+   },
+   {
+    "input": "Ficciones\nJorge Luis Borges\nEditorial Alianza\n1944\n\f",
+    "result": null
+   },
+   {
+    "input": "Título original: Ficciones\f© Jorge Luis Borges, 1944\nAlianza Editorial, S.A.\nDerechos reservados\n",
+    "result": null
+   },
+   {
+    "input": "Title Here\r\nAuthor Name\r\nSome Press\r\n1999\r\n",
+    "result": null
+   },
+   {
+    "input": "Algún libro\nISBN 9788437604947\n",
+    "result": "9788437604947"
+   },
+   {
+    "input": "Libro\nISBN 978-84-376-0494-8\n",
+    "result": null
+   },
+   {
+    "input": "Le Petit Prince\nAntoine de Saint-Exupéry\nÉditions Gallimard\nFrançais 1943\n",
+    "result": null
+   },
+   {
+    "input": "Der Process\nFranz Kafka\nVerlag Die Schmiede\nDeutsch 1925\n",
+    "result": null
+   },
+   {
+    "input": "Ensaio sobre a cegueira\nJosé Saramago\nEditorial Caminho\nportugues 1995\n",
+    "result": null
+   },
+   {
+    "input": "© 2001 Alguien Más\nISBN 978-0-307-47472-8\n",
+    "result": "9780307474728"
+   },
+   {
+    "input": "© Penguin Random House Grupo Editorial, S.A.U.\nEdiciones B, S.L.\nEditorial Planeta SA España\nHarper Collins Publishers LLC\nDerechos reservados\nPrimera edición 2018\n",
+    "result": null
+   },
+   {
+    "input": "© Editorial Perú, 2001\nEdiciones Ñandú S.A. México\nDerechos reservados © 2001\nPrimera edición: 2001\n",
+    "result": null
+   },
+   {
+    "input": "Copyright © 2015 Elena Ferrante\nTranslation by Ann Goldstein\nEuropa Editions\nwww.europaeditions.com\nFirst edition 2015\nAll rights reserved\n",
+    "result": null
+   },
+   {
+    "input": "Título original\nPedro Páramo\n© Juan Rulfo, 1955\nEditorial RM\nDerechos reservados\n",
+    "result": null
+   },
+   {
+    "input": "Fahrenheit 451\nRay Bradbury\nBallantine Books\n1953\n",
+    "result": null
+   },
+   {
+    "input": "Primera edición: marzo de 1998, reimpresión 2003\n© Autor Ejemplo, 1998\nEditorial Tusquets, S.A.\nDerechos reservados\n",
+    "result": null
+   },
+   {
+    "input": "First published 1932, reprinted 1999\nCopyright © Aldous Huxley\nChatto & Windus Ltd\nAll rights reserved\n",
+    "result": null
+   },
+   {
+    "input": "Publicado originalmente por Gallimard en 1942 y 1947\n© Albert Camus\nPrimera edición: 1996\nDerechos reservados\n",
+    "result": null
+   },
+   {
+    "input": "ÁÉÍÓÚ ñÑ ü\nÆgir Þórr\n© Søren Kierkegaard, 1843\nDerechos reservados\nEditorial Ørsted S.A.\n",
+    "result": null
+   }
+  ],
+  "search": [
+   {
+    "input": "ISBN 978-84",
+    "result": "97884"
+   },
+   {
+    "input": "9788437",
+    "result": "9788437"
+   },
+   {
+    "input": "abcde",
+    "result": null
+   },
+   {
+    "input": "12345",
+    "result": "12345"
+   },
+   {
+    "input": "isbn-13: 978-0",
+    "result": "9780"
+   },
+   {
+    "input": "El nombre",
+    "result": null
+   },
+   {
+    "input": "1 2 3 4 5",
+    "result": "12345"
+   }
+  ],
+  "valid": [
+   {
+    "input": "9788445074474",
+    "result": false
+   },
+   {
+    "input": "0141187761",
+    "result": false
+   },
+   {
+    "input": "9788437604947",
+    "result": true
+   },
+   {
+    "input": "123",
+    "result": false
+   },
+   {
+    "input": "",
+    "result": false
+   },
+   {
+    "input": "",
+    "result": false
+   },
+   {
+    "input": "0306406152",
+    "result": true
+   },
+   {
+    "input": "080442957X",
+    "result": true
+   },
+   {
+    "input": "080442957X",
+    "result": true
+   },
+   {
+    "input": "9788437604947",
+    "result": true
+   }
+  ]
+ }
+}

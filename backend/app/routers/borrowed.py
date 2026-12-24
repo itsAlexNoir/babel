@@ -15,7 +15,7 @@ def list_borrowed(
     search: str | None = Query(None, description="Search by title, author or ISBN"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(Book).filter(Book.status == BookStatus.borrowed)
+    query = db.query(Book).filter(Book.status == BookStatus.borrowed, Book.deleted_at.is_(None))
     if search:
         term = f"%{search}%"
         conditions = [Book.title.ilike(term), Book.author.ilike(term)]
