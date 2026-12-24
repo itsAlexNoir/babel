@@ -313,14 +313,15 @@ FIELDS = [
 ]
 
 
-def process_images(images: list[Image.Image]) -> OCRResult:
-    """OCR each image, parse it on its own, and merge the results.
+def merge_texts(texts: list[str]) -> OCRResult:
+    """Parse each recognised text on its own and merge the results.
 
-    Parsing per image lets a cover photo supply the title while a copyright-page
+    Parsing per text lets a cover photo supply the title while a copyright-page
     photo supplies the author, original title, and dates. Copyright-page results
     win for the fields they fill, since they are labelled explicitly there.
+    The Android app has a TypeScript copy of this (frontend/src/lib/backend/local/ocr).
     """
-    texts = [t for t in (extract_text_from_image(img) for img in images) if t.strip()]
+    texts = [t for t in texts if t.strip()]
     parsed = [(is_copyright_page(t), parse_book_data(t)) for t in texts]
     parsed.sort(key=lambda item: not item[0])  # copyright pages first
 
@@ -330,3 +331,8 @@ def process_images(images: list[Image.Image]) -> OCRResult:
             if getattr(merged, field) is None and getattr(part, field) is not None:
                 setattr(merged, field, getattr(part, field))
     return merged
+
+
+def process_images(images: list[Image.Image]) -> OCRResult:
+    """OCR each image, then merge what was read (see merge_texts)."""
+    return merge_texts([extract_text_from_image(img) for img in images])

@@ -42,7 +42,7 @@ def book_exists_in_db(
     language: str | None,
 ) -> bool:
     """Return True if a fully identical entry already exists in the DB (case-insensitive)."""
-    q = db.query(Book).filter(Book.title.ilike(title))
+    q = db.query(Book).filter(Book.title.ilike(title), Book.deleted_at.is_(None))
     if author:
         q = q.filter(Book.author.ilike(author))
     else:
@@ -119,7 +119,7 @@ def import_csv(csv_path: Path, dry_run: bool = False) -> None:
                     language.lower() if language else None,
                 )
                 if key in seen_this_run or (
-                    db.query(Book).filter(Book.isbn == isbn).first() is not None
+                    db.query(Book).filter(Book.isbn == isbn, Book.deleted_at.is_(None)).first() is not None
                     if isbn
                     else book_exists_in_db(
                         db, title, author, publisher, publishing_date, edition_date, language

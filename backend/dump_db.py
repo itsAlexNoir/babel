@@ -98,7 +98,7 @@ def dump_database(output_dir: Path, fmt: str = "json") -> None:
     db = SessionLocal()
 
     try:
-        books = db.query(Book).order_by(Book.id).all()
+        books = db.query(Book).filter(Book.deleted_at.is_(None)).order_by(Book.id).all()
         rows = [book_to_dict(b) for b in books]
     finally:
         db.close()

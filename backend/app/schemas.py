@@ -55,6 +55,7 @@ class BookUpdate(BaseModel):
 
 class BookResponse(BaseModel):
     id: int
+    uid: str
     title: str
     original_title: str | None = None
     author: str

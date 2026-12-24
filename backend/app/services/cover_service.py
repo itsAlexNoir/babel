@@ -1,17 +1,12 @@
-from pathlib import Path
-
 import httpx
 
 
-async def fetch_cover_from_openlibrary(
-    title: str, author: str, book_id: int, covers_dir: Path, isbn: str | None = None
-) -> Path | None:
-    """Download a book's cover from Open Library.
+async def fetch_cover_from_openlibrary(title: str, author: str, isbn: str | None = None) -> bytes | None:
+    """Download a book's cover from Open Library; None if there is none.
 
     Tries the ISBN first (exact edition); falls back to a title/author search.
+    The caller stores the bytes (see services/covers.py).
     """
-    dest = covers_dir / f"{book_id}.jpg"
-
     if isbn:
         async with httpx.AsyncClient(timeout=15) as client:
             # default=false makes Open Library return 404 instead of a blank image.
@@ -21,8 +16,7 @@ async def fetch_cover_from_openlibrary(
                 follow_redirects=True,
             )
             if resp.status_code == 200 and len(resp.content) >= 1000:
-                dest.write_bytes(resp.content)
-                return dest
+                return resp.content
 
     search_url = "https://openlibrary.org/search.json"
     params = {"title": title, "author": author, "limit": 1}
@@ -52,5 +46,4 @@ async def fetch_cover_from_openlibrary(
         if len(cover_resp.content) < 1000:
             return None
 
-        dest.write_bytes(cover_resp.content)
-        return dest
+        return cover_resp.content

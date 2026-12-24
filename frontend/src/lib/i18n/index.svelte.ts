@@ -69,6 +69,17 @@ export function fmtDate(iso: string): string {
 	return new Date(iso).toLocaleDateString(current, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
+/** e.g. "23 dic 2026, 14:07" — for moments such as the last sync. */
+export function fmtDateTime(iso: string): string {
+	return new Date(iso).toLocaleString(current, {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit'
+	});
+}
+
 // --- Free-text `language` field ---------------------------------------------
 // The stored value is the user's own text ("Spanish", "Inglés"…). Display maps
 // well-known names to the active language; anything else is shown as stored.

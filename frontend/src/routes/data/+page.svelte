@@ -1,9 +1,13 @@
 <script lang="ts">
-	import { api } from '$lib/api';
+	import { onDestroy, onMount } from 'svelte';
+	import { api, errorMessage } from '$lib/api';
+	import { isAndroid } from '$lib/platform';
+	import { phoneSync, type SyncStatus } from '$lib/phoneSync';
+	import { fromCode } from '$lib/backend/errors';
 	import { toast } from '$lib/toast';
 	import { download } from '$lib/download';
 	import type { ImportResult } from '$lib/types';
-	import { t, tn } from '$lib/i18n/index.svelte';
+	import { fmtDateTime, t, tn } from '$lib/i18n/index.svelte';
 
 	let csvFile: File | null = $state(null);
 	let importing = $state(false);
@@ -46,10 +50,102 @@
 	function handleBackup() {
 		save(api.data.backupUrl());
 	}
+
+	// --- Sync with the phone (desktop app only) ---
+	let sync = $state<SyncStatus | null>(null);
+	let poller: ReturnType<typeof setInterval> | undefined;
+	const running = $derived(sync?.state === 'waiting' || sync?.state === 'syncing');
+
+	function stopPolling() {
+		clearInterval(poller);
+		poller = undefined;
+	}
+
+	async function refreshSync(announce = false) {
+		try {
+			const before = sync?.state;
+			const status = await phoneSync.status();
+			sync = status;
+			if (status.state === 'waiting' || status.state === 'syncing') {
+				poller ??= setInterval(() => refreshSync(true), 1000);
+			} else {
+				stopPolling();
+				if (announce && before !== status.state) {
+					if (status.state === 'done') toast(t('sync.done'), 'success');
+					else if (status.state === 'error' && status.error) toast(fromCode(status.error), 'error', 6000);
+				}
+			}
+		} catch {
+			stopPolling();
+		}
+	}
+
+	async function startSync() {
+		try {
+			sync = await phoneSync.start();
+			await refreshSync(true);
+		} catch (err) {
+			toast(errorMessage(err), 'error', 8000);
+			await refreshSync();
+		}
+	}
+
+	async function cancelSync() {
+		sync = await phoneSync.cancel();
+		stopPolling();
+	}
+
+	onMount(() => {
+		if (!isAndroid) refreshSync();
+	});
+	onDestroy(stopPolling);
 </script>
 
 <div class="data-page">
 	<h1>{t('data.title')}</h1>
+
+	{#if isAndroid}
+		<section class="card">
+			<h2>{t('sync.title')}</h2>
+			<p class="description">{t('sync.phoneHint')}</p>
+		</section>
+	{:else}
+		<section class="card">
+			<h2>{t('sync.title')}</h2>
+			<p class="description">{t('sync.description')}</p>
+			<div class="export-controls">
+				{#if running}
+					<button class="primary" disabled>
+						{sync?.state === 'waiting' ? t('sync.waiting') : t('sync.syncing')}
+					</button>
+					<button onclick={cancelSync}>{t('sync.cancel')}</button>
+				{:else}
+					<button class="primary" onclick={startSync}>{t('sync.button')}</button>
+				{/if}
+			</div>
+			{#if sync && !sync.adb_available}
+				<p class="hint">{t('sync.needsAdb')}</p>
+			{/if}
+			{#if sync?.state === 'done' && sync.summary}
+				<div class="result">
+					<span class="result-item success">{t('sync.done')}</span>
+					<span class="result-item">{t('sync.here', { ...sync.summary.here })}</span>
+					<span class="result-item">{t('sync.there', { ...sync.summary.there })}</span>
+					{#if sync.summary.matched}
+						<span class="result-item">{t('sync.matched', { count: sync.summary.matched })}</span>
+					{/if}
+					{#if sync.summary.covers_up + sync.summary.covers_down}
+						<span class="result-item">
+							{t('sync.coversCopied', { count: sync.summary.covers_up + sync.summary.covers_down })}
+						</span>
+					{/if}
+				</div>
+			{/if}
+			<p class="hint">
+				{sync?.last_sync_at ? t('sync.lastSync', { date: fmtDateTime(sync.last_sync_at) }) : t('sync.never')}
+			</p>
+		</section>
+	{/if}
 
 	<!-- Import CSV -->
 	<section class="card">
@@ -88,11 +184,13 @@
 	</section>
 
 	<!-- Backup -->
-	<section class="card">
-		<h2>{t('data.backupTitle')}</h2>
-		<p class="description">{t('data.backupDescription')}</p>
-		<button class="primary" onclick={handleBackup}>{t('data.backupButton')}</button>
-	</section>
+	{#if !isAndroid}
+		<section class="card">
+			<h2>{t('data.backupTitle')}</h2>
+			<p class="description">{t('data.backupDescription')}</p>
+			<button class="primary" onclick={handleBackup}>{t('data.backupButton')}</button>
+		</section>
+	{/if}
 </div>
 
 <style>
@@ -141,6 +239,12 @@
 		background: var(--color-bg);
 		color: var(--color-text);
 		font-size: 0.9rem;
+	}
+
+	.hint {
+		margin-top: 0.75rem;
+		color: var(--color-text-secondary);
+		font-size: 0.8rem;
 	}
 
 	.result {

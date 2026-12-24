@@ -1,10 +1,28 @@
 import enum
-from datetime import datetime
+import uuid
+from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Enum, Integer, String, Text, func
+from sqlalchemy import DateTime, Enum, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
+
+
+def utcnow() -> datetime:
+    """Naive UTC "now", to the millisecond.
+
+    SQLite has no time zones: every timestamp in the database is UTC. The
+    sync merge compares ``updated_at`` between two devices, so it must be UTC
+    and finer than a second (CURRENT_TIMESTAMP is neither guaranteed). The
+    sync sends milliseconds, so that is the precision kept here: a finer
+    value would never equal the copy the other device sends back.
+    """
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return now.replace(microsecond=now.microsecond // 1000 * 1000)
+
+
+def new_uid() -> str:
+    return str(uuid.uuid4())
 
 
 class BookStatus(str, enum.Enum):
@@ -17,6 +35,8 @@ class Book(Base):
     __tablename__ = "books"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # Identifies the same book on every device; ``id`` is local to one database.
+    uid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True, default=new_uid)
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     original_title: Mapped[str | None] = mapped_column(String(500), nullable=True)
     author: Mapped[str] = mapped_column(String(300), nullable=False)
@@ -37,9 +57,18 @@ class Book(Base):
     borrower_name: Mapped[str | None] = mapped_column(String(300), nullable=True)
     borrowed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     archived_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, server_default=func.now()
-    )
+    # Soft delete: the row stays as a tombstone so a sync can tell "deleted" from "never had it".
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, nullable=False, server_default=func.now(), onupdate=func.now()
+        DateTime, nullable=False, default=utcnow, onupdate=utcnow
     )
+
+
+class SyncMeta(Base):
+    """Key/value settings for sync: this device's id, the last sync time."""
+
+    __tablename__ = "sync_meta"
+
+    key: Mapped[str] = mapped_column(String(50), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
