@@ -1,6 +1,8 @@
 # Babel — Library Catalogue Manager
 
-A local library catalogue app for managing your book collection. Track books, mark them as borrowed or archived, upload covers, and extract book data from photos using OCR.
+**English** · [Español](README.es.md)
+
+A local library catalogue app for managing your book collection. Track books, mark them as borrowed or archived, upload covers, and extract book data from photos using OCR. The interface is available in **English and Spanish**.
 
 **Stack:** FastAPI (Python) · SvelteKit (TypeScript) · SQLite · Tesseract OCR · Docker · pywebview (macOS app)
 
@@ -107,6 +109,18 @@ npm run dev
 ```
 
 App available at <http://localhost:5173> (Vite proxies API requests to the backend)
+
+---
+
+## Interface language
+
+The interface is in English and Spanish. The first time, it uses your browser or system language (Spanish if that is Spanish, English for anything else). The **EN · ES** switch in the header changes it at any time, and the choice is remembered in that browser.
+
+- Dates and numbers follow the chosen language.
+- Book language names (`Spanish`, `Inglés`…) are shown in the interface language. The stored value does not change.
+- Server errors are sent as codes (`backend/app/errors.py`) and the interface translates them.
+- The strings are in `frontend/src/lib/i18n/` (`en.ts` is the source; `es.ts` is typed against it, so `npm run check` fails when a key is missing).
+- Field names in CSV/JSON exports stay in English so that they can be imported again.
 
 ---
 
@@ -225,7 +239,7 @@ cd backend && uv run --group desktop python -m app.desktop
 
 The first time Babel starts, `Application Support/Babel/db/babel.db` does not exist yet. Babel then copies the database and the covers from this repo's `data_library/`. The copy uses SQLite's backup API, so it is safe while Docker is running. After that, the desktop app and Docker/dev have **separate** catalogues. To start over from `data_library/`, quit Babel, delete `~/Library/Application Support/Babel/db/babel.db`, and open Babel again.
 
-Only one Babel can run at a time; a second one shows an alert and exits. Export and Backup open a native Save dialog. Scanning uses Homebrew's `tesseract`. If it is missing, Babel shows a warning at start-up and everything else keeps working.
+Only one Babel can run at a time; a second one shows an alert and exits. System alerts appear in Spanish when macOS is set to Spanish. Export and Backup open a native Save dialog. Scanning uses Homebrew's `tesseract`. If it is missing, Babel shows a warning at start-up and everything else keeps working.
 
 ---
 
@@ -346,6 +360,10 @@ Open any book from its card, then:
 
 Click the sun/moon icon in the top navigation to switch between light and dark. Without an explicit choice, the app follows your OS-level color scheme setting; the toggle's choice is remembered per-browser.
 
+### 9. Changing language
+
+Click **EN** or **ES** in the header. The change is immediate, with no page reload. See [Interface language](#interface-language).
+
 ---
 
 ## Features
@@ -356,6 +374,7 @@ Click the sun/moon icon in the top navigation to switch between light and dark. 
 - **OCR scanning** — Upload photos of books to extract metadata via Tesseract OCR
 - **Dark mode** — Follows the OS setting by default, with a manual toggle
 - **Flexible dates** — Supports year-only dates (e.g., "1605") for classics
+- **Bilingual** — The whole interface in English and Spanish, with a switch in the header
 
 ## Project Structure
 
@@ -367,6 +386,7 @@ babel/
 │   │   ├── database.py    # SQLAlchemy setup
 │   │   ├── models.py      # Book model
 │   │   ├── schemas.py     # Pydantic schemas
+│   │   ├── errors.py      # API errors as codes (the UI translates them)
 │   │   ├── routers/       # API endpoints
 │   │   ├── services/      # OCR + cover services
 │   │   └── desktop.py     # macOS app launcher (pywebview)
@@ -378,6 +398,7 @@ babel/
 │   │   │                  # /borrowed and /archived redirect into it
 │   │   └── lib/
 │   │       ├── components/    # BookCard, BookList, BookCover, TagInput, ...
+│   │       ├── i18n/          # Translations (en.ts, es.ts) and t()
 │   │       ├── coverPalette.ts  # Generated-cover tint palette
 │   │       ├── api.ts          # Backend API client
 │   │       └── types.ts
@@ -387,8 +408,10 @@ babel/
 │   ├── db/babel.db        # SQLite database
 │   └── uploads/covers/    # Cover images
 ├── docs/
-│   ├── index.html         # Standalone project docs page
+│   ├── index.html         # Standalone project docs page (English)
+│   ├── index.es.html      # Same page in Spanish
 │   └── design-system.md   # Frontend design tokens & dark-theme notes
 ├── docker-compose.yml
-└── README.md
+├── README.md
+└── README.es.md
 ```

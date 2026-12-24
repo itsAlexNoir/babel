@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Babel — Gestor de catálogo de biblioteca</title>
+  <style>
+    /* ── Reset & base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --border:    #2a2d3e;
+      --accent:    #c9a96e;
+      --accent-dim:#a07840;
+      --text:      #e2e4ef;
+      --muted:     #8b8fa8;
+      --code-bg:   #11131c;
+      --radius:    8px;
+      --sidebar-w: 240px;
+      --header-h:  60px;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Top bar ───────────────────────────────────────────────── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: rgba(15, 17, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+    .logo svg { color: var(--accent); }
+
+    .header-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+    .header-links a { color: var(--muted); }
+    .header-links a:hover { color: var(--text); text-decoration: none; }
+
+    .gh-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text) !important;
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: border-color 0.15s;
+    }
+    .gh-btn:hover { border-color: var(--accent); text-decoration: none !important; }
+
+    /* ── Layout ────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ───────────────────────────────────────────────── */
+    nav.sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      padding: 2rem 1.25rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .nav-group + .nav-group { margin-top: 2rem; }
+
+    .nav-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover { background: var(--surface); color: var(--text); text-decoration: none; }
+    .nav-link.active { background: var(--surface); color: var(--accent); }
+
+    .nav-sub {
+      padding-left: 0.75rem;
+      border-left: 1px solid var(--border);
+      margin-left: 0.5rem;
+      margin-top: 0.25rem;
+    }
+    .nav-sub .nav-link { font-size: 0.825rem; }
+
+    /* ── Main content ──────────────────────────────────────────── */
+    main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      max-width: 860px;
+      padding: 3rem 3.5rem 6rem;
+    }
+
+    /* ── Hero ──────────────────────────────────────────────────── */
+    .hero {
+      padding: 3rem 0 4rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(201, 169, 110, 0.1);
+      border: 1px solid rgba(201, 169, 110, 0.25);
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #e2e4ef 0%, #8b8fa8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 2rem;
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.3rem 0.8rem;
+      border-radius: 100px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── Section headings ──────────────────────────────────────── */
+    .section { margin-bottom: 5rem; }
+
+    .section-anchor { display: block; position: relative; top: calc(-1 * var(--header-h) - 1rem); visibility: hidden; }
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 2rem 0 0.75rem;
+    }
+
+    h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    p { color: var(--muted); margin-bottom: 1rem; }
+    p strong { color: var(--text); }
+
+    /* ── Code blocks ───────────────────────────────────────────── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      position: relative;
+    }
+
+    pre code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #c9d1d9;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 0.15em 0.45em;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Syntax hints */
+    .c  { color: #6a9955; } /* comment */
+    .k  { color: #569cd6; } /* keyword */
+    .s  { color: #ce9178; } /* string */
+    .v  { color: #9cdcfe; } /* variable */
+    .n  { color: #4ec9b0; } /* number/type */
+    .p  { color: #c586c0; } /* punctuation/special */
+
+    /* Copy button */
+    .code-wrap { position: relative; }
+    .copy-btn {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-family: var(--font-sans);
+      padding: 0.25rem 0.6rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .code-wrap:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .copy-btn.copied { color: #4ec9b0; border-color: #4ec9b0; }
+
+    /* ── Callout ───────────────────────────────────────────────── */
+    .callout {
+      display: flex;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      margin: 1.25rem 0;
+      border-left: 3px solid;
+    }
+    .callout-tip  { background: rgba(78, 201, 176, 0.07); border-color: #4ec9b0; }
+    .callout-info { background: rgba(86, 156, 214, 0.07); border-color: #569cd6; }
+    .callout-warn { background: rgba(201, 169, 110, 0.07); border-color: var(--accent); }
+
+    .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+    .callout-body { font-size: 0.875rem; color: var(--muted); }
+    .callout-body strong { color: var(--text); }
+    .callout-body p { margin: 0; }
+
+    /* ── Steps ─────────────────────────────────────────────────── */
+    .steps { counter-reset: step; margin: 1.5rem 0; }
+
+    .step {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .step-num {
+      counter-increment: step;
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      border-color: var(--accent-dim);
+      background: rgba(201, 169, 110, 0.05);
+      margin-top: 0.2rem;
+    }
+
+    .step-body h3 { margin-top: 0; }
+    .step-body p:last-child { margin-bottom: 0; }
+
+    /* ── Feature grid ──────────────────────────────────────────── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      transition: border-color 0.15s;
+    }
+    .feature-card:hover { border-color: var(--accent-dim); }
+
+    .feature-icon { font-size: 1.4rem; margin-bottom: 0.75rem; }
+    .feature-card h4 { 
+      font-size: 0.85rem; 
+      font-weight: 600;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0 0 0.4rem;
+    }
+    .feature-card p { font-size: 0.825rem; margin: 0; }
+
+    /* ── Table ─────────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 1rem;
+      background: var(--surface);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+
+    td strong, td code { color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.015); }
+
+    /* ── Divider ───────────────────────────────────────────────── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Footer ────────────────────────────────────────────────── */
+    footer {
+      margin-left: var(--sidebar-w);
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 3.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); }
+
+    /* ── Responsive ────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav.sidebar { display: none; }
+      main { margin-left: 0; padding: 2rem 1.25rem 4rem; }
+      footer { margin-left: 0; padding: 1.25rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+      .hero h1 { font-size: 2rem; }
+      .header-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Cabecera ───────────────────────────────────────────────── -->
+<header>
+  <a class="logo" href="#" style="text-decoration:none;">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+    </svg>
+    Babel
+  </a>
+  <div class="header-links">
+    <a href="#install">Instalar</a>
+    <a href="#quickstart">Inicio rápido</a>
+    <a href="#tutorial">Tutorial</a>
+    <a href="index.html" hreflang="en">English</a>
+    <a href="https://github.com/adelacalle/babel" class="gh-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- ── Barra lateral ──────────────────────────────────────────── -->
+<nav class="sidebar">
+  <div class="nav-group">
+    <div class="nav-label">General</div>
+    <a class="nav-link" href="#top">Introducción</a>
+    <a class="nav-link" href="#features">Funciones</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Primeros pasos</div>
+    <a class="nav-link" href="#install">Instalación</a>
+    <div class="nav-sub">
+      <a class="nav-link" href="#install-docker">Docker (recomendado)</a>
+      <a class="nav-link" href="#install-dev">Desarrollo</a>
+      <a class="nav-link" href="#prerequisites">Requisitos</a>
+    </div>
+    <a class="nav-link" href="#quickstart">Inicio rápido</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Tutorial</div>
+    <a class="nav-link" href="#tut-add">1 · Añadir un libro</a>
+    <a class="nav-link" href="#tut-covers">2 · Portadas</a>
+    <a class="nav-link" href="#tut-scan">3 · Escanear con OCR</a>
+    <a class="nav-link" href="#tut-search">4 · Filtrar y buscar</a>
+    <a class="nav-link" href="#tut-borrow">5 · Prestar y devolver</a>
+    <a class="nav-link" href="#tut-archive">6 · Archivar</a>
+    <a class="nav-link" href="#tut-import">7 · Importar CSV</a>
+    <a class="nav-link" href="#tut-language">8 · Idioma</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Referencia</div>
+    <a class="nav-link" href="#csv-format">Formato CSV</a>
+    <a class="nav-link" href="#structure">Estructura del proyecto</a>
+    <a class="nav-link" href="#troubleshooting">Solución de problemas</a>
+  </div>
+</nav>
+
+<!-- ── Principal ──────────────────────────────────────────────── -->
+<main>
+
+  <div class="hero" id="top">
+    <div class="badge">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Gestor de catálogo de biblioteca
+    </div>
+    <h1>Babel</h1>
+    <p>
+      Una aplicación web autoalojada para gestionar tu colección personal de libros.
+      Registra libros, sube portadas, marca ejemplares como prestados o archivados
+      y extrae metadatos de fotos con OCR, todo desde el navegador. La interfaz está en español e inglés.
+    </p>
+    <div class="stack-pills">
+      <span class="pill">FastAPI</span>
+      <span class="pill">SvelteKit</span>
+      <span class="pill">SQLite</span>
+      <span class="pill">Tesseract OCR</span>
+      <span class="pill">Docker</span>
+      <span class="pill">Python · TypeScript</span>
+    </div>
+  </div>
+
+  <span class="section-anchor" id="features"></span>
+  <section class="section">
+    <h2>Funciones</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h4>Catálogo de libros</h4>
+        <p>Añade, edita y elimina libros con metadatos completos: título, autor, editorial, fechas, idioma y notas.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h4>Portadas</h4>
+        <p>Súbelas a mano o búscalas automáticamente en Open Library por título y autor.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📷</div>
+        <h4>Escaneo con OCR</h4>
+        <p>Fotografía la cubierta o la portadilla de un libro y Tesseract rellenará el formulario con los metadatos.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔖</div>
+        <h4>Filtrado unificado</h4>
+        <p>Una sola vista del catálogo con facetas por estado, etiquetas, editorial e idioma, con orden, paginación y URL compartibles.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h4>Búsqueda en vivo</h4>
+        <p>La búsqueda filtra por título, autor y editorial mientras escribes, junto a los filtros de etiqueta, editorial e idioma.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📥</div>
+        <h4>Importación CSV</h4>
+        <p>Importa de golpe un catálogo en hoja de cálculo con un solo comando, con vista previa y detección de duplicados.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌓</div>
+        <h4>Modo oscuro</h4>
+        <p>Sigue el esquema de color del sistema por defecto, con un interruptor manual en la navegación superior.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <h4>Bilingüe</h4>
+        <p>Toda la interfaz en español e inglés, con un selector EN · ES en la cabecera.</p>
+      </div>
+    </div>
+  </section>
+
+  <span class="section-anchor" id="install"></span>
+  <section class="section">
+    <h2>Instalación</h2>
+    <p>
+      Babel se entrega como una aplicación Docker Compose de dos contenedores (frontend y backend). Docker es la forma recomendada de ejecutarla: no hace falta instalar Python ni Node.js en el equipo.
+    </p>
+
+    <span class="section-anchor" id="install-docker"></span>
+    <h3>Docker (recomendado)</h3>
+    <h4>Requisitos</h4>
+    <ul style="color:var(--muted);margin:0 0 1rem 1.25rem;line-height:2;">
+      <li><a href="https://docs.docker.com/engine/install/">Docker Engine</a> 24+ o Docker Desktop</li>
+      <li><a href="https://docs.docker.com/compose/">Docker Compose</a> v2 (incluido en Docker Desktop y en los Docker Engine recientes)</li>
+    </ul>
+    <h4>Clonar y ejecutar</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>git clone https://github.com/adelacalle/babel.git
+cd babel
+docker compose up --build</code></pre>
+    </div>
+    <p>Eso es todo. Docker descarga o construye las imágenes, crea una base de datos SQLite en <code>./data_library/db/</code> y arranca los dos servicios.</p>
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">
+        <p>En los arranques siguientes puedes omitir <code>--build</code>: <code>docker compose up</code>.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Servicio</th><th>URL</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Frontend</strong></td><td><a href="http://localhost:3000">localhost:3000</a></td><td>Aplicación web SvelteKit</td></tr>
+          <tr><td><strong>API del backend</strong></td><td><a href="http://localhost:8000">localhost:8000</a></td><td>FastAPI · REST con JSON</td></tr>
+          <tr><td><strong>Documentación de la API</strong></td><td><a href="http://localhost:8000/docs">localhost:8000/docs</a></td><td>Swagger UI (interactiva)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Todos los datos persisten en la carpeta <code>./data_library/</code> de tu equipo y sobreviven a los reinicios de los contenedores: la base de datos en <code>data_library/db/babel.db</code> y las portadas en <code>data_library/uploads/</code>. El backend usa la misma carpeta cuando lo ejecutas sin Docker, así que ambas formas comparten un solo catálogo.</p>
+
+    <hr />
+
+    <span class="section-anchor" id="install-dev"></span>
+    <h3>Entorno de desarrollo</h3>
+    <p>Ejecuta cada servicio directamente en tu equipo para tener recarga en caliente durante el desarrollo.</p>
+
+    <span class="section-anchor" id="prerequisites"></span>
+    <h4>Requisitos</h4>
+    <ul style="color:var(--muted);margin:0 0 1rem 1.25rem;line-height:2;">
+      <li><a href="https://docs.astral.sh/uv/">uv</a>: gestor rápido de paquetes de Python</li>
+      <li><a href="https://nodejs.org/">Node.js</a> 20+</li>
+      <li>Tesseract OCR: <code>sudo apt install tesseract-ocr</code> en Ubuntu/Debian</li>
+    </ul>
+    <h4>Backend</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>cd backend
+uv sync
+uv run uvicorn app.main:app --reload --port 8000</code></pre>
+    </div>
+    <h4>Frontend</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>cd frontend
+npm install
+npm run dev</code></pre>
+    </div>
+    <p>El servidor de desarrollo de Vite corre en <a href="http://localhost:5173">localhost:5173</a> y redirige automáticamente las peticiones de la API al backend. La documentación de la API sigue en <a href="http://localhost:8000/docs">localhost:8000/docs</a>.</p>
+  </section>
+
+  <span class="section-anchor" id="quickstart"></span>
+  <section class="section">
+    <h2>Inicio rápido</h2>
+    <p>Pasa de cero a un catálogo en marcha en menos de dos minutos.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Inicia la aplicación</h3>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>git clone https://github.com/adelacalle/babel.git &amp;&amp; cd babel
+docker compose up --build</code></pre>
+          </div>
+          <p>Espera a que el backend muestre la línea de registro <em>"Application startup complete"</em>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Abre la aplicación</h3>
+          <p>Visita <a href="http://localhost:3000">http://localhost:3000</a> en tu navegador. Llegarás a la página de inicio, con un enlace al <strong>Catálogo</strong>, vacío por ahora. Si tu navegador está en español, la interfaz aparece en español; si no, cámbiala con el selector <strong>EN · ES</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Añade tu primer libro</h3>
+          <p>Haz clic en <strong>Añadir libro</strong>, rellena al menos el título y el autor y haz clic en <strong>Añadir libro</strong>. La tarjeta aparece enseguida en el catálogo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Busca una portada</h3>
+          <p>Abre la página de detalle del libro y haz clic en <strong>Buscar portada</strong>. Babel consulta <a href="https://openlibrary.org/">Open Library</a> y descarga la imagen automáticamente.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h3>Prueba el escaneo con OCR</h3>
+          <p>Haz clic en <strong>Escanear</strong> en la navegación superior, sube una foto de la cubierta de un libro y pulsa <strong>Escanear 1 imagen</strong>. Revisa el formulario rellenado y guarda.</p>
+          <div class="callout callout-tip">
+            <span class="callout-icon">✅</span>
+            <div class="callout-body">
+              <p><strong>Consejo:</strong> las fotos de la portadilla o de la página de créditos suelen dar los metadatos más completos (título, autor, editorial, año, ISBN).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <span class="section-anchor" id="tutorial"></span>
+  <section class="section">
+    <h2>Tutorial</h2>
+    <p>Un recorrido por todas las funciones principales de Babel.</p>
+
+    <span class="section-anchor" id="tut-add"></span>
+    <h3>1 · Añadir un libro a mano</h3>
+    <p>
+      Haz clic en <strong>Catálogo</strong> en la navegación superior y luego en <strong>Añadir libro</strong>.
+      Rellena como mínimo el <strong>Título</strong> y el <strong>Autor/a</strong>.
+    </p>
+    <p>
+      En las fechas puedes escribir solo el año (<code>1605</code>), año y mes (<code>2023-05</code>) o la fecha completa (<code>2023-05-15</code>).
+      Usa <strong>Publicación original</strong> para el año de la primera edición y <strong>Fecha de publicación</strong> para el ejemplar que tienes: útil en clásicos con muchas ediciones.
+    </p>
+    <p>
+      Las <strong>Etiquetas</strong> se escriben como fichas: escribe una y pulsa <kbd>Enter</kbd> o <kbd>,</kbd> para añadirla; haz clic en la <strong>×</strong> de una ficha (o Retroceso con el campo vacío) para quitarla.
+    </p>
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body"><p>Todos los campos salvo Título y Autor/a son opcionales y se pueden editar después.</p></div>
+    </div>
+
+    <span class="section-anchor" id="tut-covers"></span>
+    <h3>2 · Añadir una portada</h3>
+    <p>En la página de detalle del libro tienes dos opciones:</p>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li><strong style="color:var(--text);">Buscar portada</strong>: busca el libro en <a href="https://openlibrary.org/">Open Library</a> por ISBN (o por título y autor si no tiene) y descarga la portada automáticamente.</li>
+      <li><strong style="color:var(--text);">Subir…</strong>: elige una imagen de tu equipo (JPEG, PNG o WebP).</li>
+    </ul>
+    <p>Un libro sin portada muestra un marcador generado en lugar de un recuadro en blanco: una tarjeta teñida con su título, autor y editorial, cuyo color sale de un hash del título, de modo que el mismo libro siempre tiene el mismo tono.</p>
+
+    <span class="section-anchor" id="tut-scan"></span>
+    <h3>3 · Escanear un libro con OCR</h3>
+    <p>Es la forma más rápida de añadir un libro cuando lo tienes en la mano.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><p>Haz clic en <strong>Escanear</strong> en la navegación superior.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <p>Arrastra y suelta, o haz clic para elegir, una o más fotos del libro. Las mejores son:</p>
+          <ul style="color:var(--muted);margin:0.25rem 0 0 1.25rem;line-height:2.2;">
+            <li><strong style="color:var(--text);">Cubierta</strong>: suele llevar el título y el autor.</li>
+            <li><strong style="color:var(--text);">Portadilla</strong> (primera página interior): a menudo trae la editorial y el año.</li>
+            <li><strong style="color:var(--text);">Página de créditos</strong> (reverso de la portadilla): año de edición, ISBN y datos de la publicación original.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><p>Haz clic en <strong>Escanear N imágenes</strong>. Tesseract extrae el texto y rellena el formulario <strong>Revisar y guardar</strong>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <p>Comprueba cada campo, corrige los errores y haz clic en <strong>Guardar libro</strong>. Despliega <strong>Ver texto OCR sin procesar</strong> si un campo parece incorrecto: desde ahí puedes copiar y pegar.</p>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-tip">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body"><p><strong>Consejo:</strong> la buena iluminación importa más que la resolución. Las fotos planas y con luz uniforme dan mucho mejores resultados que las inclinadas o con sombras.</p></div>
+    </div>
+
+    <span class="section-anchor" id="tut-search"></span>
+    <h3>4 · Filtrar, ordenar y buscar en el catálogo</h3>
+    <p>
+      Prestados y Archivados no son páginas aparte: son vistas del mismo <strong>Catálogo</strong>, filtradas por estado.
+      Los cuatro números de la parte superior (Volúmenes / En la estantería / Prestados / Archivados) hacen de filtro: haz clic en uno para reducir
+      la lista y otra vez (o en <strong>Borrar</strong>) para volver a verlo todo. <code>/borrowed</code> y <code>/archived</code>
+      siguen funcionando como enlaces directos a esas vistas.
+    </p>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li><strong style="color:var(--text);">Búsqueda</strong>: filtra por título, autor y editorial mientras escribes.</li>
+      <li><strong style="color:var(--text);">Etiquetas</strong>: haz clic en <strong>+ Etiquetas</strong> para ver el vocabulario por frecuencia, o en cualquier etiqueta de un libro para filtrar por ella. Los filtros activos se muestran como fichas que se pueden quitar.</li>
+      <li><strong style="color:var(--text);">Editorial / Idioma</strong>: dos desplegables rellenados con lo que hay en tu catálogo. «Spanish» y «Español» cuentan como el mismo idioma.</li>
+      <li><strong style="color:var(--text);">Orden</strong>: por título, autor, editorial, año o añadidos recientemente.</li>
+      <li><strong style="color:var(--text);">Cuadrícula o lista</strong>: alterna entre la cuadrícula de portadas y una tabla más densa.</li>
+    </ul>
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body"><p>Todos los filtros, el orden, el modo de vista y la página actual viven en la URL: una vista filtrada se puede guardar como marcador o compartir, y sobrevive a una recarga.</p></div>
+    </div>
+
+    <span class="section-anchor" id="tut-borrow"></span>
+    <h3>5 · Prestar y devolver libros</h3>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li>Abre la página de detalle de un libro, haz clic en <strong style="color:var(--text);">Prestar este libro</strong>, escribe el nombre de quien lo toma y confirma.</li>
+      <li>Para devolverlo, haz clic en <strong style="color:var(--text);">Devolver</strong>, en el detalle o directamente en una fila del catálogo.</li>
+      <li>El estado del libro vuelve a <em>Disponible</em> y reaparece en el catálogo principal.</li>
+    </ul>
+
+    <span class="section-anchor" id="tut-archive"></span>
+    <h3>6 · Archivar libros</h3>
+    <p>Usa el estado <strong>Archivado</strong> para los libros guardados fuera de la biblioteca (por ejemplo, en cajas en un trastero).</p>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li>Abre la página de detalle de un libro y haz clic en <strong style="color:var(--text);">Archivar</strong>.</li>
+      <li>Para recuperarlo, haz clic en <strong style="color:var(--text);">Restaurar</strong>, en el detalle o directamente en una fila del catálogo.</li>
+    </ul>
+
+    <span class="section-anchor" id="tut-import"></span>
+    <h3>7 · Importar desde un archivo CSV</h3>
+    <p>
+      Si ya tienes un catálogo en una hoja de cálculo, <code>backend/import_csv.py</code> puede importarlo de golpe con un solo comando.
+      Ejecuta siempre primero un simulacro para ver qué pasará.
+    </p>
+    <h4>Paso 1: simulacro</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>cd backend
+uv run python import_csv.py /ruta/a/catalogo.csv --dry-run</code></pre>
+    </div>
+    <h4>Paso 2: importación</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>uv run python import_csv.py /ruta/a/catalogo.csv</code></pre>
+    </div>
+    <p>Al final se imprime un resumen:</p>
+    <div class="code-wrap">
+<pre><code>==================================================
+  Added:            312
+  Skipped (dup):      4
+  Skipped (empty):    1
+  Errors:             0
+==================================================</code></pre>
+    </div>
+    <div class="callout callout-info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">
+        <p>Importar dos veces el mismo archivo es seguro: todas las filas se detectarán como duplicadas y se omitirán.</p>
+      </div>
+    </div>
+    <div class="callout callout-tip">
+      <span class="callout-icon">💡</span>
+      <div class="callout-body">
+        <p>El script escribe en <code>data_library/db/babel.db</code>, la misma base de datos que usa el backend de Docker. Recarga la aplicación para ver los libros nuevos. Si el catálogo sigue vacío, consulta <a href="#troubleshooting">Solución de problemas</a>.</p>
+      </div>
+    </div>
+    <h4>Dentro de Docker</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>docker compose cp /ruta/a/catalogo.csv backend:/tmp/catalogue.csv
+docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv --dry-run
+docker compose exec backend uv run python import_csv.py /tmp/catalogue.csv</code></pre>
+    </div>
+
+    <span class="section-anchor" id="tut-language"></span>
+    <h3>8 · Cambiar de idioma</h3>
+    <p>
+      Haz clic en <strong>EN</strong> o <strong>ES</strong> en la cabecera. El cambio es inmediato y se recuerda en ese navegador.
+      La primera vez, Babel usa el idioma de tu navegador o sistema.
+    </p>
+    <ul style="color:var(--muted);margin:0.25rem 0 1rem 1.25rem;line-height:2.2;">
+      <li>Las fechas y los números siguen el idioma elegido.</li>
+      <li>Los nombres de idioma de los libros (<code>Spanish</code>, <code>Inglés</code>…) se muestran en el idioma de la interfaz; el dato guardado no cambia.</li>
+      <li>Los nombres de campo de las exportaciones CSV/JSON siguen en inglés para poder volver a importarlas.</li>
+    </ul>
+  </section>
+
+  <span class="section-anchor" id="csv-format"></span>
+  <section class="section">
+    <h2>Referencia del formato CSV</h2>
+    <p>El script de importación espera estas cabeceras de columna:</p>
+    <div class="code-wrap">
+<pre><code>autor/a, título, título original, editorial, traductor/a, año publicacion, año edicion, idioma, etiquetas</code></pre>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Columna CSV</th><th>Campo en la BD</th><th>Notas</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>autor/a</code></td><td>Autor</td><td>Opcional: si está vacío, se usa <code>AA.VV.</code></td></tr>
+          <tr><td><code>título</code></td><td>Título</td><td>Obligatorio: las filas sin él se omiten</td></tr>
+          <tr><td><code>título original</code></td><td>Título original</td><td>Se omite si es igual al título</td></tr>
+          <tr><td><code>editorial</code></td><td>Editorial</td><td></td></tr>
+          <tr><td><code>año publicacion</code></td><td>Fecha de publicación</td><td>Texto libre; sirven valores solo con el año, como <code>1951</code></td></tr>
+          <tr><td><code>año edicion</code></td><td>Fecha de edición</td><td></td></tr>
+          <tr><td><code>idioma</code></td><td>Idioma</td><td></td></tr>
+          <tr><td><code>traductor/a</code></td><td>Notas (traductor/a)</td><td>Se une al campo de notas</td></tr>
+          <tr><td><code>etiquetas</code></td><td>Notas (etiquetas)</td><td>Se une al campo de notas</td></tr>
+          <tr><td><code>isbn</code></td><td>ISBN</td><td>Opcional. Se quitan guiones y espacios; los ISBN no válidos se ignoran. Si existe, se usa para detectar duplicados</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A todos los libros importados se les asigna el estado <strong>Disponible</strong>.</p>
+  </section>
+
+  <span class="section-anchor" id="structure"></span>
+  <section class="section">
+    <h2>Estructura del proyecto</h2>
+    <div class="code-wrap">
+<pre><code>babel/
+├── backend/                 <span class="c"># FastAPI + SQLite</span>
+│   ├── app/
+│   │   ├── main.py          <span class="c"># Punto de entrada y middleware</span>
+│   │   ├── database.py      <span class="c"># Configuración de SQLAlchemy</span>
+│   │   ├── models.py        <span class="c"># Modelo ORM Book</span>
+│   │   ├── schemas.py       <span class="c"># Esquemas Pydantic de petición/respuesta</span>
+│   │   ├── errors.py        <span class="c"># Errores de la API como códigos</span>
+│   │   ├── routers/         <span class="c"># Endpoints (books, borrowed, archived, ocr)</span>
+│   │   └── services/        <span class="c"># Servicios de OCR y portadas</span>
+│   ├── import_csv.py        <span class="c"># Script de importación masiva</span>
+│   └── pyproject.toml       <span class="c"># Dependencias de Python (uv)</span>
+├── frontend/                <span class="c"># SvelteKit (TypeScript)</span>
+│   └── src/
+│       ├── routes/          <span class="c"># /books es el catálogo unificado;</span>
+│       │                    <span class="c"># /borrowed y /archived redirigen a él</span>
+│       └── lib/
+│           ├── components/  <span class="c"># BookCard, BookList, BookCover, TagInput, ...</span>
+│           ├── i18n/        <span class="c"># Traducciones (en.ts, es.ts) y t()</span>
+│           ├── coverPalette.ts <span class="c"># Paleta de tonos de las portadas generadas</span>
+│           └── api.ts, types.ts
+├── docs/
+│   ├── index.html           <span class="c"># Esta página, en inglés</span>
+│   ├── index.es.html        <span class="c"># Esta página, en español</span>
+│   └── design-system.md     <span class="c"># Tokens de diseño y notas del tema oscuro</span>
+├── data_library/            <span class="c"># Datos persistentes (ignorados por git)</span>
+│   ├── db/                  <span class="c"># Archivo de la base de datos SQLite</span>
+│   └── uploads/covers/      <span class="c"># Portadas subidas y descargadas</span>
+└── docker-compose.yml</code></pre>
+    </div>
+  </section>
+
+  <span class="section-anchor" id="troubleshooting"></span>
+  <section class="section">
+    <h2>Solución de problemas</h2>
+
+    <h3>Dónde se guardan los datos</h3>
+    <p>
+      <code>backend/app/database.py</code> define dos rutas, y todo el backend las importa de ahí.
+      Los valores locales por defecto y los montajes de Docker apuntan a las mismas carpetas del equipo.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Variable</th><th>Valor por defecto (ejecución local)</th><th>Valor en Docker</th></tr></thead>
+        <tbody>
+          <tr><td><code>BABEL_DATA_DIR</code></td><td><code>&lt;repo&gt;/data_library/db</code></td><td><code>/app/data</code>, montado desde <code>./data_library/db</code></td></tr>
+          <tr><td><code>BABEL_UPLOAD_DIR</code></td><td><code>&lt;repo&gt;/data_library/uploads</code></td><td><code>/app/uploads</code>, montado desde <code>./data_library/uploads</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>La aplicación muestra el catálogo vacío</h3>
+    <p>
+      <strong>Síntoma:</strong> la aplicación arranca, pero el catálogo está vacío o <code>GET /api/books/stats</code> devuelve <code>"total": 0</code>, y sabes que habías importado libros.
+    </p>
+    <p>
+      <strong>Causa:</strong> el backend lee un <code>babel.db</code> distinto del que contiene tus libros.
+      Antes de diciembre de 2026, el valor local por defecto de <code>BABEL_DATA_DIR</code> era <code>backend/</code>, no <code>data_library/db/</code>.
+      Si ejecutaste <code>import_csv.py</code> en el equipo, los libros fueron a <code>backend/babel.db</code>. Docker nunca monta ese archivo.
+      En su primer arranque, el backend de Docker no encontró base de datos en <code>data_library/db/</code> y creó una vacía.
+    </p>
+    <h4>Comprobación</h4>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>sqlite3 data_library/db/babel.db "select count(*) from books"
+sqlite3 backend/babel.db "select count(*) from books"   <span class="c"># ubicación antigua, si existe</span></code></pre>
+    </div>
+    <h4>Solución</h4>
+    <p>Si el archivo antiguo tiene tus libros y el montado está vacío, mueve el antiguo a su sitio:</p>
+    <div class="code-wrap">
+      <button class="copy-btn" onclick="copyCode(this)">copiar</button>
+<pre><code>docker compose stop backend
+mv data_library/db/babel.db data_library/db/babel.db.empty-bak
+cp -p backend/babel.db data_library/db/babel.db
+docker compose start backend
+curl -s localhost:8000/api/books/stats    <span class="c"># el total debe coincidir con tu recuento de filas</span></code></pre>
+    </div>
+    <div class="callout callout-warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <p>Detén el backend antes de reemplazar el archivo, para que SQLite no escriba en él durante la copia. Cuando la aplicación muestre tus libros, borra <code>backend/babel.db</code> para que nadie edite la copia obsoleta. Si ambos archivos están vacíos, vuelve a ejecutar la <a href="#tut-import">importación del CSV</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<footer>
+  <span>Babel — Gestor de catálogo de biblioteca</span>
+  <span>
+    <a href="https://github.com/adelacalle/babel">GitHub</a>
+    &nbsp;·&nbsp;
+    <a href="http://localhost:8000/docs">Documentación de la API</a>
+  </span>
+</footer>
+
+<script>
+  /* ── Copy buttons ──────────────────────────────────────────── */
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '¡copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  /* ── Active sidebar link ───────────────────────────────────── */
+  const anchors = document.querySelectorAll('.section-anchor');
+  const navLinks = document.querySelectorAll('.sidebar .nav-link');
+
+  const idToLink = {};
+  navLinks.forEach(link => {
+    const id = link.getAttribute('href').slice(1);
+    idToLink[id] = link;
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const link = idToLink[entry.target.id];
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-60px 0px -80% 0px' });
+
+  anchors.forEach(a => obs.observe(a));
+</script>
+</body>
+</html>
